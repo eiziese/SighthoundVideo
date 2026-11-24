@@ -1368,7 +1368,7 @@ class ResponseRunner(object):
         @return retryAfter     If non-None, we'll retry after time.time()
                                returns a value greater than this.
         """
-        previewMs = (lastMs + firstMs) / 2
+        previewMs = (lastMs + firstMs) // 2
         self._logger.debug("Want to send email: %s, %ld, %ld, %ld" %
                            (str(objList), firstMs, lastMs, previewMs ))
 

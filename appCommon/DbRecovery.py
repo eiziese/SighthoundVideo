@@ -37,6 +37,7 @@
 
 
 import sys, os, time, pickle
+from vitaToolbox.sysUtils import PickleCompat
 import sqlite3 as sqlite
 
 from appCommon.CommonStrings import kObjDbFile
@@ -401,7 +402,7 @@ def setCorruptDatabaseStatus(status, dataDir):
                 time.sleep(.1)
         return True
     try:
-        f = open(filePath, "w")
+        f = open(filePath, "wb")
         pickle.dump(status, f)
         return True
     except:
@@ -427,8 +428,8 @@ def getCorruptDatabaseStatus(dataDir):
     if os.path.isfile(corruptDbFile):
         status = []
         try:
-            f = open(corruptDbFile, "r")
-            status = pickle.load(f)
+            f = open(corruptDbFile, "rb")
+            status = PickleCompat.load(f)
         except:
             pass
         finally:

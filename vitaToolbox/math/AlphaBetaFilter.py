@@ -286,7 +286,7 @@ if __name__ == '__main__':
     line = lines[0]
     splitLine = line.split()
     assert len(splitLine) % 2 == 0  # check for even number of columns
-    numPoints = len(splitLine)/2
+    numPoints = len(splitLine)//2
     for n in range(numPoints):
         newPoint = [float(splitLine[2*n]), float(splitLine[2*n+1])]
         _ = alphaBetaFilter.addPoint(newPoint)

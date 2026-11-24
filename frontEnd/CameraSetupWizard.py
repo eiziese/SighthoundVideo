@@ -40,6 +40,7 @@
 
 # Python imports...
 import pickle
+from vitaToolbox.sysUtils import PickleCompat
 import mmap
 import operator
 import os
@@ -614,7 +615,7 @@ class CameraSetupWizard(wxWizard.Wizard):
         oldRevNum = self.upnpDataModel.getUpnpRevNum()
         if revNum != oldRevNum:
             try:
-                upnpDeviceDict = pickle.loads(backEndClient.getUpnpDevices())
+                upnpDeviceDict = PickleCompat.loads(backEndClient.getUpnpDevices())
             except:
                 upnpDeviceDict = {}
             self.upnpDataModel.setUpnpDeviceDict(revNum, upnpDeviceDict)
@@ -623,7 +624,7 @@ class CameraSetupWizard(wxWizard.Wizard):
         revNum = backEndClient.getOnvifDictRevNum()
         oldRevNum = self.onvifDataModel.getOnvifRevNum()
         if revNum != oldRevNum:
-            onvifDeviceDict = pickle.loads(backEndClient.getOnvifDevices())
+            onvifDeviceDict = PickleCompat.loads(backEndClient.getOnvifDevices())
             self.onvifDataModel.setOnvifDeviceDict(revNum, onvifDeviceDict)
 
         # Set the local cams; this will send an update if they are different...
@@ -1739,7 +1740,7 @@ class _DetectedCamerasScreen(_BasePage):
                            wx.RESERVE_SPACE_EVEN_IF_HIDDEN)
         modelNameSizer.Add(self._modelNameLabel, 1,
                            wx.RESERVE_SPACE_EVEN_IF_HIDDEN | wx.LEFT,
-                           _kPaddingSize/2)
+                           _kPaddingSize//2)
         upnpSizer.Add(modelNameSizer, 0, wx.RESERVE_SPACE_EVEN_IF_HIDDEN |
                       wx.EXPAND)
         deviceAddrSizer = wx.BoxSizer(wx.HORIZONTAL)
@@ -1747,9 +1748,9 @@ class _DetectedCamerasScreen(_BasePage):
                             wx.RESERVE_SPACE_EVEN_IF_HIDDEN)
         deviceAddrSizer.Add(self._addressLink, 1,
                             wx.RESERVE_SPACE_EVEN_IF_HIDDEN | wx.LEFT,
-                            _kPaddingSize/2)
+                            _kPaddingSize//2)
         upnpSizer.Add(deviceAddrSizer, 0, wx.RESERVE_SPACE_EVEN_IF_HIDDEN |
-                      wx.EXPAND | wx.TOP, _kPaddingSize/2)
+                      wx.EXPAND | wx.TOP, _kPaddingSize//2)
         self._upnpPanel.SetSizer(upnpSizer)
         self._upnpPanel.Show(False)
 

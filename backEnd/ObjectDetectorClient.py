@@ -239,8 +239,8 @@ class ObjectDetectorClient(threading.Thread):
 
         # add required growth on both sides, as much as the dimensions allow
         toGrow = minSize - curSize
-        growTop = min( toGrow/2, dimSize - p2 - 1 )
-        growBottom = min( toGrow/2, p1 )
+        growTop = min( toGrow//2, dimSize - p2 - 1 )
+        growBottom = min( toGrow//2, p1 )
 
         newP1 = p1 - growBottom
         newP2 = p2 + growTop

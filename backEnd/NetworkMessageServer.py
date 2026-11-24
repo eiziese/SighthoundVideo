@@ -44,6 +44,7 @@ Contains the NetworkMessageServer class.
 
 # Python imports...
 import pickle
+from vitaToolbox.sysUtils import PickleCompat
 import datetime
 import logging
 import shutil
@@ -541,7 +542,7 @@ class NetworkMessageServer(object):
                 try:
                     portFilePath = os.path.join(self._localDataDir,
                                                 kPortFileName)
-                    portFile = open(portFilePath, 'w')
+                    portFile = open(portFilePath, 'wb')
                     pickle.dump(port, portFile)
                     portFile.close()
                 except:
@@ -899,7 +900,7 @@ class NetworkMessageServer(object):
             try:
                 pickledRule = self._getRule(ruleName)
                 pickledQuery = self._getQuery(queryName)
-                query = pickle.loads(pickledQuery)
+                query = PickleCompat.loads(pickledQuery)
                 if query.getVideoSource().getLocationName() != camLocation:
                     # Update as needed to reflect the new camera name caps.
                     query.getVideoSource().setLocationName(camLocation)
@@ -963,9 +964,9 @@ class NetworkMessageServer(object):
         for name, _, _, enabled, _ in \
                                    self._getRuleInfoForLocation(origLocation):
             try:
-                query = pickle.loads(self._getQuery(name))
+                query = PickleCompat.loads(self._getQuery(name))
                 query.getVideoSource().setLocationName(camLocation)
-                rule = pickle.loads(self._getRule(name))
+                rule = PickleCompat.loads(self._getRule(name))
                 self._addRule(pickle.dumps(query), enabled, name, False)
                 self._setRuleSchedule(query.getName(), rule.getSchedule())
             except Exception:
@@ -1053,8 +1054,8 @@ class NetworkMessageServer(object):
         if self._areRulesLocked():
             return
         try:
-            rule = pickle.loads(self._getRule(origName))
-            query = pickle.loads(pickledQuery)
+            rule = PickleCompat.loads(self._getRule(origName))
+            query = PickleCompat.loads(pickledQuery)
             if not postMessage:
                 self._logger.info(
                     "Deleting rule %s without notifying the backend" % origName
@@ -1095,13 +1096,13 @@ class NetworkMessageServer(object):
             return None
 
         # Read the query from disk
-        queryFile = open(filePath, 'r')
+        queryFile = open(filePath, 'rb')
         pickledQuery = queryFile.read()
         queryFile.close()
 
         # Unpickle so we can upgrade and/or verify it.
         try:
-            queryModel = pickle.loads(pickledQuery)
+            queryModel = PickleCompat.loads(pickledQuery)
         except Exception:
             self._logger.error(
                 "The query " + str(queryName) + " could not be unpickled for validation",
@@ -1212,7 +1213,7 @@ class NetworkMessageServer(object):
             os.mkdir(self._ruleDir)
 
         try:
-            query = pickle.loads(pickledQuery)
+            query = PickleCompat.loads(pickledQuery)
         except Exception:
             self._logger.error("The query could not be unpickled")
             return False
@@ -1360,7 +1361,7 @@ class NetworkMessageServer(object):
             return None
 
         # Write the rule to disk
-        ruleFile = open(filePath, 'r')
+        ruleFile = open(filePath, 'rb')
         pickledRule = ruleFile.read()
         ruleFile.close()
 
@@ -1382,11 +1383,11 @@ class NetworkMessageServer(object):
             self._logger.error("Rule %s doesn't exist" % filePath)
             return
 
-        ruleFile = open(filePath, 'r')
-        rule = pickle.load(ruleFile)
+        ruleFile = open(filePath, 'rb')
+        rule = PickleCompat.load(ruleFile)
         ruleFile.close()
 
-        ruleFile = open(filePath, 'w')
+        ruleFile = open(filePath, 'wb')
         rule.setSchedule(schedule)
         pickle.dump(rule, ruleFile)
         ruleFile.close()
@@ -1410,11 +1411,11 @@ class NetworkMessageServer(object):
             self._logger.error("Rule %s doesn't exist" % filePath)
             return
 
-        ruleFile = open(filePath, 'r')
-        rule = pickle.load(ruleFile)
+        ruleFile = open(filePath, 'rb')
+        rule = PickleCompat.load(ruleFile)
         ruleFile.close()
 
-        ruleFile = open(filePath, 'w')
+        ruleFile = open(filePath, 'wb')
         rule.setEnabled(enable)
         pickle.dump(rule, ruleFile)
         ruleFile.close()
@@ -1435,7 +1436,7 @@ class NetworkMessageServer(object):
 
         for name in self._getRuleNames():
             try:
-                rule = pickle.loads(self._getRule(name))
+                rule = PickleCompat.loads(self._getRule(name))
             except Exception:
                 self._logger.error("Rule %s could not be loaded" % name)
                 continue
@@ -1465,7 +1466,7 @@ class NetworkMessageServer(object):
                           responseNames) for the given rule or None.
         """
         try:
-            rule = pickle.loads(self._getRule(ruleName))
+            rule = PickleCompat.loads(self._getRule(ruleName))
         except Exception:
             self._logger.error("Rule %s could not be loaded" % ruleName)
             return None
@@ -1799,7 +1800,7 @@ class NetworkMessageServer(object):
         pMs = processed % 1000
         tMs = tagged % 1000
 
-        return (processed-pMs)/1000, pMs, (tagged-tMs)/1000, tMs
+        return (processed-pMs)//1000, pMs, (tagged-tMs)//1000, tMs
 
 
     ###########################################################
@@ -2825,8 +2826,8 @@ class NetworkMessageServer(object):
         else:
             objInfo = [ (x,objTypeMap.get(x,'unknown')) for x in matchingObject.objList ]
 
-        return (cam, (start/1000, start%1000), (stop/1000, stop%1000),
-                (tbMs/1000, tbMs%1000), desc, objInfo)
+        return (cam, (start//1000, start%1000), (stop//1000, stop%1000),
+                (tbMs//1000, tbMs%1000), desc, objInfo)
 
 
     ###########################################################
@@ -2979,8 +2980,8 @@ class NetworkMessageServer(object):
             self._logger.error("Remote exception", exc_info=True)
             return False, _kRemoteExceptionError + ": " + str(e)
 
-        return True, clipUri, (realStart/1000, realStart%1000),\
-                            (realStop/1000, realStop%1000)
+        return True, clipUri, (realStart//1000, realStart%1000),\
+                            (realStop//1000, realStop%1000)
 
 
     ###########################################################

@@ -38,6 +38,7 @@
 
 # Python imports...
 import pickle as pickle
+from vitaToolbox.sysUtils import PickleCompat
 import datetime
 import gzip
 import os
@@ -318,8 +319,8 @@ def testAgainstOldResults():
             ("Realtime", _doPiecemealRealtimeSearch, realTimeSuffix),
         ]
 
-        queryFile = open(os.path.join(_kTestDataDir, queryName + ".query"), 'r')
-        query = pickle.load(queryFile)
+        queryFile = open(os.path.join(_kTestDataDir, queryName + ".query"), 'rb')
+        query = PickleCompat.load(queryFile)
         camLoc = query.getVideoSource().getLocationName()
 
         for (mechName, searchFn, resultsSuffix) in searchMechanisms:
@@ -341,7 +342,7 @@ def testAgainstOldResults():
                 print("WARNING: Creating new results for %s" % queryName)
                 pickle.dump(clipData, open(resultsPath, 'wb'),
                             pickle.HIGHEST_PROTOCOL)
-            oldClipData = pickle.load(open(resultsPath, 'rb'))
+            oldClipData = PickleCompat.load(open(resultsPath, 'rb'))
             if _compareLists(oldClipData, clipData, 'old', 'new', formatFn):
                 raise Exception("%s mismatch for %s" % (mechName, queryName))
 

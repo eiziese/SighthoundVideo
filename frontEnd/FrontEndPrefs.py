@@ -40,6 +40,7 @@
 # Python imports...
 import os
 import pickle as pickle
+from vitaToolbox.sysUtils import PickleCompat
 import sys
 import getpass
 
@@ -188,8 +189,8 @@ def _loadPrefsIfNeeded(wantForce=False):
         for userName in userNames:
             try:
                 path = os.path.join(userDataDir, _kPrefsFileFmt % userName)
-                f = open(path)
-                _prefs = pickle.load(f)
+                f = open(path, 'rb')
+                _prefs = PickleCompat.load(f)
                 break
             except (IOError, EOFError):
                 pass
@@ -217,7 +218,7 @@ def _savePrefs():
         except:
             user = ""
         path = os.path.join(userDataDir, _kPrefsFileFmt % user)
-        f = open(path, "w")
+        f = open(path, "wb")
         pickle.dump(_prefs, f)
 
         return False

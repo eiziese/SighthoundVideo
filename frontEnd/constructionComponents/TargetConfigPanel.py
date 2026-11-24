@@ -219,8 +219,8 @@ class TargetConfigPanel(ConfigPanel):
 
         label = str(height)
         labelWidth, labelHeight = imgDraw.textsize(label)
-        imgDraw.text(((_kOverlayImageWidth-labelWidth)/2,
-                      (height-labelHeight)/2), label, fill="black")
+        imgDraw.text(((_kOverlayImageWidth-labelWidth)//2,
+                      (height-labelHeight)//2), label, fill="black")
 
         return img
 

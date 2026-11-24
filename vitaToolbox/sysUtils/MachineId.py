@@ -174,7 +174,7 @@ def machineId(force=True,logger=None):
                 mid = _machine_id_win().lower()
             else:
                 mid = _machine_id_osx().lower()
-            _kMachineID = hashlib.sha1(mid).hexdigest()
+            _kMachineID = hashlib.sha1(mid.encode('utf-8')).hexdigest()
         except:
             if logger is not None:
                 import traceback

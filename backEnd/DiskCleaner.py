@@ -86,7 +86,7 @@ _kMbToBytes = 1024*1024
 _kGbToBytes = 1024*_kMbToBytes
 
 _kMinSpacePerCam = _kGbToBytes
-_kTargetFreeSpacePerCam = _kGbToBytes/2
+_kTargetFreeSpacePerCam = _kGbToBytes//2
 # we'll target _kMinFreeSpaceStayAheadRatio*kMinFreeSysDriveSpaceMB min free drive space
 _kMinFreeSpaceStayAheadRatio = 2
 
@@ -306,7 +306,7 @@ class DiskCleaner(object):
                 else:
                     timeout = _kInitialDelaySeconds - timeSinceStart
             except DatabaseError as e:
-                if e.message in kCorruptDbErrorStrings:
+                if str(e) in kCorruptDbErrorStrings:
                     # If the database is corrupt, notify the back end and exit.
                     self._backEndQueue.put([MessageIds.msgIdDatabaseCorrupt])
                 self._logger.error("Database error", exc_info=True)
@@ -1137,7 +1137,7 @@ class DiskCleaner(object):
         if minRequiredSpace > totalUsableSpace:
             # If not, notify the back end and quit.
             self._logger.warning("Insufficient space: %i MB per camera expected"
-                               % (_kMinSpacePerCam/1024/1024))
+                               % (_kMinSpacePerCam//1024//1024))
             self._backEndQueue.put([MessageIds.msgIdInsufficientSpace])
 
         # Start timing now; that means that if the above is slow we'll be
@@ -1176,7 +1176,7 @@ class DiskCleaner(object):
             # if we have partial thumbs stats, run again immediately
             return self._thumbsPartial
 
-        usableSpacePerCam = totalUsableSpace/self._numCameras
+        usableSpacePerCam = totalUsableSpace//self._numCameras
 
         if usableSpacePerCam > _kMinCacheBlockPerCam:
             if usableSpacePerCam > _kMinCacheBlockPerCam+_kFirstClipBlockPerCam:

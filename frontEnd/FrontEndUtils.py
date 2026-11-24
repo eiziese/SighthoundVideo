@@ -39,6 +39,7 @@
 import os
 import wx
 import pickle
+from vitaToolbox.sysUtils import PickleCompat
 import sys
 
 from appCommon.CommonStrings import kAppName
@@ -217,15 +218,15 @@ def getRemotePathsFromSettings():
             try:
                 # Load the rule
                 ruleFilePath = os.path.join(ruleDir, fileName)
-                ruleFile = open(ruleFilePath, 'r')
-                rule = pickle.load(ruleFile)
+                ruleFile = open(ruleFilePath, 'rb')
+                rule = PickleCompat.load(ruleFile)
                 ruleFile.close()
 
                 # Load it's associated query
                 queryFileName = rule.getQueryName()+kQueryExt
                 queryFilePath = os.path.join(ruleDir, queryFileName)
-                queryFile = open(queryFilePath, 'r')
-                queryModel = pickle.load(queryFile)
+                queryFile = open(queryFilePath, 'rb')
+                queryModel = PickleCompat.load(queryFile)
                 queryFile.close()
 
                 responses = queryModel.getResponses()

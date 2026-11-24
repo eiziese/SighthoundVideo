@@ -118,10 +118,10 @@ def loadBorderImage(src, desiredSize, borderWidth, borderHeight=None):
     # If the destination is really small and can't fit two borders, then crop
     # the borders down so that it at least looks sorta reasonable (it won't
     # look good, but it should at least work...)
-    if borderWidth > (dstWidth/2):
-        borderWidth = dstWidth/2
-    if borderHeight > (dstHeight/2):
-        borderHeight = dstHeight/2
+    if borderWidth > (dstWidth//2):
+        borderWidth = dstWidth//2
+    if borderHeight > (dstHeight//2):
+        borderHeight = dstHeight//2
 
     # Figure out how big the middle section in the source image should be.
     srcMiddleWidth  = srcWidth - (2 * borderWidth)

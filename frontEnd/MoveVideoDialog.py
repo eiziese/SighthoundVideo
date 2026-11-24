@@ -256,8 +256,8 @@ class MoveVideoDialog(wx.Dialog):
             if spaceAvail < usedBytes+_kFreeSpaceBuffer:
                 # If we're on a different disk ensure we have enough space to
                 # copy the files.
-                mbAvail = spaceAvail/1024/1024
-                mbNeeded = (usedBytes+_kFreeSpaceBuffer)/1024/1024
+                mbAvail = spaceAvail//1024//1024
+                mbNeeded = (usedBytes+_kFreeSpaceBuffer)//1024//1024
                 wx.MessageBox("You must have %d MB free to copy your existing "
                               "videos.  There is currently only %d MB free.  "
                               "Free some space, select a different location or "

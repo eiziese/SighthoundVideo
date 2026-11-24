@@ -367,7 +367,7 @@ def test_main():
                 break
 
             if (i % 2) == 0:
-                dlg.appendConsoleText("%d / 50 done" % (i/2))
+                dlg.appendConsoleText("%d / 50 done" % (i//2))
         else:
             dlg.setDone(frame.Close)
 

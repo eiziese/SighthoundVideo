@@ -47,6 +47,7 @@ Contains the ClipManager class.
 from itertools import groupby
 import bisect
 import pickle
+from vitaToolbox.sysUtils import PickleCompat
 import datetime
 import os
 import sqlite3 as sql
@@ -950,7 +951,7 @@ class ClipManager(object):
                     # For cache files we need to try to grab the tags dict and
                     # look for marked times.
                     try:
-                        tagDict = pickle.loads(str(tags))
+                        tagDict = PickleCompat.loads(tags)
                         savedTimes = tagDict.get('saveTimes', [])
                         for first, last in savedTimes:
                             realPrev = prev
@@ -1067,7 +1068,7 @@ class ClipManager(object):
         result = result.fetchone()
         if result:
             try:
-                tagsDict = pickle.loads(str(result[0]))
+                tagsDict = PickleCompat.loads(result[0])
             except Exception:
                 return {}
 
@@ -1118,7 +1119,7 @@ class ClipManager(object):
         """
         if self._clipMergeThreshold == 0:
             return timeRanges
-        padding = self._clipMergeThreshold*1000 / 2
+        padding = self._clipMergeThreshold*1000 // 2
         result = []
         for timeRange in timeRanges:
             result.append((timeRange[0]-padding, timeRange[1]+padding))
@@ -1477,7 +1478,7 @@ class ClipManager(object):
         tagsChanged = False
 
         try:
-            tagsDict = pickle.loads(str(tags))
+            tagsDict = PickleCompat.loads(tags)
         except Exception:
             return
 

@@ -1421,13 +1421,13 @@ def make_auth(user, passw, realm=None):
     # user names can contain a ':', which then has to to be escaped into a '::'
     esc = lambda x: x.replace(':', '::')
     if realm is not None:
-        ldg = lambda x: hashlib.md5(':'.join(x)).hexdigest()
+        ldg = lambda x: hashlib.md5(':'.join(x).encode('utf-8')).hexdigest()
         return "%s:%s:%s" % (esc(user), esc(realm), ldg((user, realm, passw)))
     else:
         md = hashlib.sha1()
         # TODO: non-ASCII passwords trouble, but there's no official rule either
-        md.update(passw)
-        return "%s:{SHA}%s" % (esc(user), base64.b64encode(md.digest()))
+        md.update(passw.encode('utf-8'))
+        return "%s:{SHA}%s" % (esc(user), base64.b64encode(md.digest()).decode('ascii'))
 
 
 ###############################################################################

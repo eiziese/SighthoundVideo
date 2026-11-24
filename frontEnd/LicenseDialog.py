@@ -95,7 +95,7 @@ _kExpiresWidth = 100
 _kAvailableOffset = _kExpiresOffset+_kExpiresWidth+_kItemXOffset
 _kAvailableWidth = 100
 _kActivePaddingY = 3
-_kActiveRadius = (_kItemHeight-2*_kActivePaddingY)/2
+_kActiveRadius = (_kItemHeight-2*_kActivePaddingY)//2
 _kActivePaddingX = _kActiveRadius
 
 if wx.Platform == '__WXMSW__':
@@ -202,11 +202,11 @@ _kSecsPerDay = 60*60*24
 
 _kRefreshPendingInterval = 333
 _kRefreshRetryInterval = 30*1000
-_kMaxRefreshCount = 15*60*1000/_kRefreshRetryInterval
+_kMaxRefreshCount = 15*60*1000//_kRefreshRetryInterval
 _kAcquirePendingIntervalSec = .1
-_kMaxAcquireRetries = 60/_kAcquirePendingIntervalSec
+_kMaxAcquireRetries = 60//_kAcquirePendingIntervalSec
 _kUnlinkPendingIntervalSec = .1
-_kMaxUnlinkRetries = 60/_kUnlinkPendingIntervalSec
+_kMaxUnlinkRetries = 60//_kUnlinkPendingIntervalSec
 
 
 

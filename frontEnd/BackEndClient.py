@@ -39,6 +39,7 @@
 
 # Python imports...
 import pickle
+from vitaToolbox.sysUtils import PickleCompat
 import os
 import socket
 import sys
@@ -258,7 +259,7 @@ class BackEndClient(object):
         pickledQuery = self._proxy.getQuery(queryName).data
 
         try:
-            query = pickle.loads(pickledQuery)
+            query = PickleCompat.loads(pickledQuery)
             return query
         except Exception:
             pass
@@ -306,7 +307,7 @@ class BackEndClient(object):
         pickledRule = self._proxy.getRule(ruleName).data
 
         try:
-            rule = pickle.loads(pickledRule)
+            rule = PickleCompat.loads(pickledRule)
             return rule
         except Exception:
             pass
@@ -631,7 +632,7 @@ class BackEndClient(object):
         """
         # Unpickle from xmlrpclib.Binary, since XMLRPC doesn't support long int.
         pickledResult = self._proxy.getPendingClipInfo(protocol).data
-        return pickle.loads(pickledResult)
+        return PickleCompat.loads(pickledResult)
 
 
     ###########################################################
@@ -819,7 +820,7 @@ class BackEndClient(object):
                         can be None or integers representing the current state
                         of the pcap process.
         """
-        return pickle.loads(self._proxy.getPacketCaptureInfo())
+        return PickleCompat.loads(self._proxy.getPacketCaptureInfo())
 
 
     ###########################################################
@@ -928,8 +929,8 @@ class BackEndClient(object):
         endTime = startTime + duration
         return self._proxy.remoteSubmitClipToSighthound(camLocation,
                                     note,
-                                    (startTime/1000, startTime%1000),
-                                    (endTime/1000, endTime%1000))
+                                    (startTime//1000, startTime%1000),
+                                    (endTime//1000, endTime%1000))
 
 
     ###########################################################
@@ -1317,13 +1318,13 @@ class _BackEndTransport(xmlrpc.client.Transport):
         @return host          The host to connect to.
         """
         try:
-            portFile = open(self.__portFilePath, 'r')
+            portFile = open(self.__portFilePath, 'rb')
         except IOError:
             # Give a little nicer error...
             raise RuntimeError("Missing port file opening " + self.__portFilePath)
 
         try:
-            port = pickle.load(portFile)
+            port = PickleCompat.load(portFile)
         except Exception:
             raise RuntimeError("Bad port file contents")
 

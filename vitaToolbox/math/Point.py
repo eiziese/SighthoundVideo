@@ -100,7 +100,7 @@ class Point(object):
     def __neg__(self):
         return Point(-self.x, -self.y)
 
-    def __div__(self,scalar):
+    def __truediv__(self,scalar):
         """
         Divide each coordinate by a scalar value.
         """

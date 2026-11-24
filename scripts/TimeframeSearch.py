@@ -80,14 +80,14 @@ class TimeframeSearch:
 
                 if totalBoxesForKey > (self._offset+1)*2:
                     # middle frame
-                    filteredBoxes[key].append(sortedBoxes[key][totalBoxesForKey/2])
+                    filteredBoxes[key].append(sortedBoxes[key][totalBoxesForKey//2])
 
                 if totalBoxesForKey > self._offset*2:
                     # last frame (-offset)
                     filteredBoxes[key].append(sortedBoxes[key][-self._offset-1])
             else:
                 # too few frames, can't even apply offset, just take the middle one
-                filteredBoxes[key].append(sortedBoxes[key][totalBoxesForKey/2])
+                filteredBoxes[key].append(sortedBoxes[key][totalBoxesForKey//2])
             filteredBoxes[key].sort(key=operator.itemgetter(0))
         boxQueryTime = time.time() - start
         self._logger.info("Retrieved %d boxes for %d objects in %d ms" % (len(boxes), len(sortedBoxes), int(boxQueryTime*1000)))

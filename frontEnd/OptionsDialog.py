@@ -39,6 +39,7 @@
 
 # Python imports...
 import os, time, pickle, sys, threading, socket, random
+from vitaToolbox.sysUtils import PickleCompat
 from socketserver import TCPServer, BaseRequestHandler
 
 # Common 3rd-party imports...
@@ -299,7 +300,7 @@ class WebServerStatusThread(threading.Thread):
             h = None
             try:
                 h = open(statusFile, "rb")
-                return pickle.load(h)
+                return PickleCompat.load(h)
             except:
                 if time.time() > end or self._evt.isSet():
                     return None
@@ -1236,9 +1237,9 @@ class OptionsDialog(wx.Dialog):
         certificateIdLong = ''
         if certificateId:
             certificateId = certificateId.upper()
-            for i in range(0,len(certificateId)/2):
+            for i in range(0,len(certificateId)//2):
                 certificateIdLong += \
-                    '\n' if i == len(certificateId)/4 else ':' if i else ''
+                    '\n' if i == len(certificateId)//4 else ':' if i else ''
                 certificateIdLong += certificateId[i*2:i*2+2]
             certificateIdShort = certificateIdLong[0:23]
 

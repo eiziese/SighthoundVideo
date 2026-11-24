@@ -512,7 +512,7 @@ def _makeResultsFromRangesStage1(rangeItems, playOffset, startOffset,
             else:
                 clipInfo = MatchingClipInfo._privateMake(
                     start-startOffset, stop+stopOffset, start-playOffset,
-                    (stop+start)/2, [objId], [start], start, stop,
+                    (stop+start)//2, [objId], [start], start, stop,
                     startFrame, stopFrame, [i]
                 )
                 clipInfo.camLoc = camLoc
@@ -544,7 +544,7 @@ def _makeResultsFromRangesStage1(rangeItems, playOffset, startOffset,
 
             clipInfo = MatchingClipInfo._privateMake(
                 start-startOffset, stop+stopOffset, start-playOffset,
-                (stop+start)/2, [objId], [start], start, stop,
+                (stop+start)//2, [objId], [start], start, stop,
                 startFrame, stopFrame, [i]
             )
             clipInfo.camLoc = camLoc

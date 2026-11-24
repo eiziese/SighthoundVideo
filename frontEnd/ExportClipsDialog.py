@@ -600,14 +600,14 @@ class ExportTimeRangeDialog(ExportSingleClipDialog):
 
         use24Hr = not self._markupModel.get12HrTime()
         useUSDate = self._markupModel.getUSDate()
-        startDT = self._centerTimeAround-_kDefaultPeriodMs/2
+        startDT = self._centerTimeAround-_kDefaultPeriodMs//2
         startDTTime = datetime.date.fromtimestamp(startDT)
         startDTStr = getTimeAsString(startDT*1000, ":", True, use24Hr)
-        endDT = self._centerTimeAround+_kDefaultPeriodMs/2
+        endDT = self._centerTimeAround+_kDefaultPeriodMs//2
         endDTTime = datetime.date.fromtimestamp(endDT)
         endDTStr = getTimeAsString(endDT*1000, ":", True, use24Hr)
 
-        fromToSizer = wx.FlexGridSizer(3, 3, _kBorderSize/2, _kBorderSize)
+        fromToSizer = wx.FlexGridSizer(3, 3, _kBorderSize//2, _kBorderSize)
 
         camListLabel = TranslucentStaticText(self, wx.ID_ANY, "Camera:")
         self._camListBox = wx.Choice(self, choices=self._camList, style=wx.CB_SORT)

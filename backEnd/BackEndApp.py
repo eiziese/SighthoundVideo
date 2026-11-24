@@ -48,6 +48,7 @@ Contains the BackEndApp class.
 # Python imports...
 import bisect
 import pickle
+from vitaToolbox.sysUtils import PickleCompat
 import errno
 import logging
 import operator
@@ -894,7 +895,7 @@ class BackEndApp(object):
             self._openDatabases()
         except DatabaseError as e:
             self._logger.error("Couldn't open databases.", exc_info=True)
-            if e.message in kCorruptDbErrorStrings:
+            if str(e) in kCorruptDbErrorStrings:
                 self._handleCorruptDatabase()
             else:
                 raise
@@ -1011,7 +1012,7 @@ class BackEndApp(object):
                     self._childProcQueueStats.update(qsize, msgId, timeInQueue, timeToProcess)
                 except DatabaseError as e:
                     self._logger.error("Process message exception: %s", traceback.format_exc())
-                    if e.message in kCorruptDbErrorStrings:
+                    if str(e) in kCorruptDbErrorStrings:
                         raise
                 except QueueEmpty:
                     if timeout == 0:
@@ -1170,7 +1171,7 @@ class BackEndApp(object):
                     self._moveTmpFiles()
 
             except DatabaseError as e:
-                if e.message in kCorruptDbErrorStrings:
+                if str(e) in kCorruptDbErrorStrings:
                     self._handleCorruptDatabase()
                 else:
                     raise
@@ -1407,15 +1408,15 @@ class BackEndApp(object):
                 try:
                     # Load the rule
                     ruleFilePath = os.path.join(ruleDir, fileName)
-                    ruleFile = open(ruleFilePath, 'r')
-                    rule = pickle.load(ruleFile)
+                    ruleFile = open(ruleFilePath, 'rb')
+                    rule = PickleCompat.load(ruleFile)
                     ruleFile.close()
 
                     # Load it's associated query
                     queryFilePath = os.path.join(ruleDir,
                                                  rule.getQueryName()+kQueryExt)
-                    queryFile = open(queryFilePath, 'r')
-                    queryModel = pickle.load(queryFile)
+                    queryFile = open(queryFilePath, 'rb')
+                    queryModel = PickleCompat.load(queryFile)
                     queryFile.close()
 
                     # First, convert old queries to have coordinate spaces.
@@ -2288,7 +2289,7 @@ class BackEndApp(object):
         except DatabaseError as e:
             self._logger.error("Real time search database exception",
                                exc_info=True)
-            if e.message in kCorruptDbErrorStrings:
+            if str(e) in kCorruptDbErrorStrings:
                 self._handleCorruptDatabase()
         except Exception:
             self._logger.error("Real time search exception", exc_info=True)
@@ -2915,8 +2916,8 @@ class BackEndApp(object):
             self._logger.info("Received msgIdRuleAdded, rule: %s" % ruleName)
 
             # Retrieve the new rule, query, schedule information, and responses
-            rule = pickle.loads(msg[2])
-            queryModel = pickle.loads(msg[3])
+            rule = PickleCompat.loads(msg[2])
+            queryModel = PickleCompat.loads(msg[3])
             query = queryModel.getUsableQuery(self._dataManager)
             camLoc = queryModel.getVideoSource().getLocationName()
             isScheduled, nextSchedChange = rule.getScheduleInfo()
@@ -3196,8 +3197,8 @@ class BackEndApp(object):
         # If there is no port file, we're not running
         try:
             portFile = open(
-                os.path.join(self._userLocalDataDir, kPortFileName), 'r')
-            port = pickle.load(portFile)
+                os.path.join(self._userLocalDataDir, kPortFileName), 'rb')
+            port = PickleCompat.load(portFile)
             portFile.close()
         except Exception:
             return None

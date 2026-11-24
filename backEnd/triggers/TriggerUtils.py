@@ -123,12 +123,12 @@ def getBboxTrackingPoint(bbox, location='center'):
     bbox = (bbox[0], bbox[1], bbox[2]-1, bbox[3]-1)
 
     if location == 'center':
-        return ((bbox[2]+bbox[0])/2, (bbox[3]+bbox[1])/2)
+        return ((bbox[2]+bbox[0])//2, (bbox[3]+bbox[1])//2)
     elif location == 'top':
-        return ((bbox[2]+bbox[0])/2, bbox[1])
+        return ((bbox[2]+bbox[0])//2, bbox[1])
     elif location == 'bottom':
-        return ((bbox[2]+bbox[0])/2, bbox[3])
+        return ((bbox[2]+bbox[0])//2, bbox[3])
     elif location == 'left':
-        return (bbox[0], (bbox[3]+bbox[1])/2)
+        return (bbox[0], (bbox[3]+bbox[1])//2)
     elif location == 'right':
-        return (bbox[2], (bbox[3]+bbox[1])/2)
+        return (bbox[2], (bbox[3]+bbox[1])//2)

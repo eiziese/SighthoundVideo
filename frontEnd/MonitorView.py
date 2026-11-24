@@ -38,6 +38,7 @@
 
 # Python imports...
 import pickle
+from vitaToolbox.sysUtils import PickleCompat
 import os
 import time
 import urllib.parse
@@ -1016,7 +1017,7 @@ class MonitorView(BaseMonitorView):
             overlapSizer.Add(recordOn)
             overlapSizer.Add(recordOff)
             labelSizer.Add(overlapSizer, 0, wx.ALL | wx.ALIGN_CENTER_VERTICAL,
-                           _kCtrlPadding/2)
+                           _kCtrlPadding//2)
             labelSizer.Add(nameLabel, 1, wx.ALIGN_CENTER_VERTICAL)
 
             # ...extra craziness to make sure that the warning takes up space
@@ -1027,7 +1028,7 @@ class MonitorView(BaseMonitorView):
             labelSizer.Add(warningSizer, 0, wx.ALIGN_CENTER_VERTICAL)
 
             cameraSizer.Add(labelSizer, 0, wx.TOP | wx.EXPAND,
-                            _kCtrlPadding/2)
+                            _kCtrlPadding//2)
 
             self._previewSizer.Add(cameraSizer, 0)
 
@@ -2065,7 +2066,7 @@ class MonitorView(BaseMonitorView):
         _, url, _ = self._cameraSettings[cameraName]
 
         if isUpnpUrl(url):
-            upnpDeviceDict = pickle.loads(self._backEndClient.getUpnpDevices())
+            upnpDeviceDict = PickleCompat.loads(self._backEndClient.getUpnpDevices())
             url = realizeUpnpUrl(upnpDeviceDict, url)
 
             if not url:
@@ -2076,7 +2077,7 @@ class MonitorView(BaseMonitorView):
                 return
 
         if isOnvifUrl(url):
-            onvifDeviceDict = pickle.loads(self._backEndClient.getOnvifDevices())
+            onvifDeviceDict = PickleCompat.loads(self._backEndClient.getOnvifDevices())
             url = realizeOnvifUrl(onvifDeviceDict, url)
 
             if not url:
@@ -2344,7 +2345,7 @@ def _formatDuration(durationSeconds):
             return "1 second"
         else:
             return "%d seconds" % duration
-    duration /= 60
+    duration //= 60
 
     if duration < 60:
         duration = int(round(duration))
@@ -2352,7 +2353,7 @@ def _formatDuration(durationSeconds):
             return "1 minute"
         else:
             return "%d minutes" % duration
-    duration /= 60
+    duration //= 60
 
     duration = int(round(duration))
     if duration == 1:

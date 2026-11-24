@@ -44,6 +44,7 @@ Contains the CameraManager class.
 
 # Python imports...
 import pickle
+from vitaToolbox.sysUtils import PickleCompat
 import os
 import io
 import sys
@@ -298,7 +299,7 @@ class CameraManager(object):
         """
         if self._mgrPath is not None:
             try:
-                f = open(self._mgrPath, "w")
+                f = open(self._mgrPath, "wb")
                 pickle.dump(self._camSettings, f)
                 f.close()
 
@@ -307,7 +308,7 @@ class CameraManager(object):
                     if not os.path.exists(self._backupDir):
                         os.mkdir(self._backupDir)
                     backupName = "camdb" + formatTime("%Y-%m-%d %H%M%S")
-                    f = open(os.path.join(self._backupDir, backupName), "w")
+                    f = open(os.path.join(self._backupDir, backupName), "wb")
                     pickle.dump(self._camSettings, f)
                     f.close()
                 except:
@@ -344,7 +345,7 @@ class CameraManager(object):
         @param data The picked state to load from
         """
         # For a while extra was a string.  Ensure it is now a dict.
-        self._camSettings = pickle.load(io.StringIO(data))
+        self._camSettings = PickleCompat.loads(data)
         dirty = False
         for name in list(self._camSettings.keys()):
             # I'm not sure how we got into this case, but bad things happen
@@ -369,7 +370,7 @@ class CameraManager(object):
 
         @return The current state.
         """
-        result = io.StringIO()
+        result = io.BytesIO()
         pickle.dump(self._camSettings, result)
         return result.getvalue()
 

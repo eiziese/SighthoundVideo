@@ -184,7 +184,7 @@ def listProcesses():
             break
         tableSize *= 2
 
-    numEntries = bytesNeeded.value / ctypes.sizeof(DWORD)
+    numEntries = bytesNeeded.value // ctypes.sizeof(DWORD)
     return processTable[:numEntries]
 
 
@@ -355,7 +355,7 @@ def getOpenModuleInfoList(processId):
             tableSize *= 2
 
         # Loop over all of them, getting information...
-        for i in range(bytesNeeded.value / ctypes.sizeof(HMODULE)):
+        for i in range(bytesNeeded.value // ctypes.sizeof(HMODULE)):
             fileName = ctypes.create_unicode_buffer(MAX_PATH)
 
             numChars = getModuleFileNameEx(processHandle, moduleHandles[i],
@@ -447,7 +447,7 @@ def _getFileVersionInfoDict(path, attrNames=_kVersionAttrNames):
     # Query for each code page supported...
     # NOTE: We don't really know what to do if more than one, so this loop
     # will actually only run once (!?!?)
-    for i in range(lcpNumBytes.value / ctypes.sizeof(lcpArray[0])):
+    for i in range(lcpNumBytes.value // ctypes.sizeof(lcpArray[0])):
         # Get current language and code page...
         lcp = lcpArray[i]
 

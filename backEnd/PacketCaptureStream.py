@@ -45,6 +45,8 @@ import subprocess
 import sys
 import time
 import pickle
+import base64
+from vitaToolbox.sysUtils import PickleCompat
 import shutil
 import ctypes
 from multiprocessing.managers import BaseManager
@@ -133,6 +135,18 @@ _kMsgPcapStreamFailed = [msgIdPacketCaptureStatus, _kStreamFailed,
                           kPcapStatusResultCodes[_kStreamFailed]]
 _kMsgPcapGeneralFailure = [msgIdPacketCaptureStatus, _kGeneralFailure,
                            kPcapStatusResultCodes[_kGeneralFailure]]
+
+
+###############################################################################
+def _pickleArg(obj):
+    """Pickle an object into a string that can be passed on a command line."""
+    return base64.b64encode(pickle.dumps(obj)).decode('ascii')
+
+
+###############################################################################
+def _unpickleArg(arg):
+    """Undo _pickleArg()."""
+    return PickleCompat.loads(base64.b64decode(arg))
 
 
 ###############################################################################
@@ -243,9 +257,11 @@ def runPacketCapture(cameraUri, storageDir, pcapDir, configDir, queue, extras, d
         params.append(storageDir)
         params.append(pcapDir)
         params.append(configDir)
-        params.append(pickle.dumps(address))
-        params.append(pickle.dumps(extras))
-        params.append(pickle.dumps(delaySeconds))
+        # Pickles are bytes under Python 3; base64 them so they can go on the
+        # command line.
+        params.append(_pickleArg(address))
+        params.append(_pickleArg(extras))
+        params.append(_pickleArg(delaySeconds))
 
         logger.info("Parameters: %s" % str(params))
 
@@ -357,11 +373,11 @@ def doRunPacketCapture(cameraUri, storageDir, pcapDir, configDir, address, extra
 
     try:
         if address and isinstance(address, str):
-            address = pickle.loads(address)
+            address = _unpickleArg(address)
         if extras and isinstance(extras, str):
-            extras = pickle.loads(extras)
+            extras = _unpickleArg(extras)
         if delaySeconds and isinstance(delaySeconds, str):
-            delaySeconds = pickle.loads(delaySeconds)
+            delaySeconds = _unpickleArg(delaySeconds)
 
         cmdQueue = FakeQueue()
         msgQueue = FakeQueue()

@@ -153,7 +153,7 @@ def automountDisksWithoutUserLoginEnabled():
                 "/Library/Preferences/SystemConfiguration/autodiskmount",
                 "AutomountDisksWithoutUserLogin"]
         try:
-            output = subprocess.check_output(args)
+            output = subprocess.check_output(args, universal_newlines=True)
             output = output.strip()
             if output == "1":
                 return True

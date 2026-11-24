@@ -56,11 +56,11 @@ def writeStringToFile(filename, strToWrite, logger=None):
     """
     objectFile = None
     try:
-        needMB = len(strToWrite)/_kMegabyte+1
+        needMB = len(strToWrite)//_kMegabyte+1
         if not checkFreeSpace(filename, needMB, 0, None):
             raise Exception("Not enough free disk space (" + str(needMB) +
                             ") to write " + ensureUtf8(filename))
-        objectFile = open(filename, 'w+')
+        objectFile = open(filename, 'wb+' if isinstance(strToWrite, bytes) else 'w+')
         if objectFile is None:
             raise Exception("Failed to open file at " + ensureUtf8(filename))
         objectFile.write(strToWrite)
@@ -84,7 +84,7 @@ def writeObjectToFile(filename, object, logger=None):
     """
     try:
         pickledObject = pickle.dumps(object)
-        if not writeStringToFile(pickledObject):
+        if not writeStringToFile(filename, pickledObject, logger):
             return False
     except:
         if logger is not None:

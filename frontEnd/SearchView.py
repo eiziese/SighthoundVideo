@@ -397,7 +397,7 @@ class SearchView(BaseView):
         self._curThrobberId = 0
 
         # Add to sizer
-        choiceSizer = wx.FlexGridSizer(4, 2, _ctrlPadding/2, _ctrlPadding)
+        choiceSizer = wx.FlexGridSizer(4, 2, _ctrlPadding//2, _ctrlPadding)
         choiceSizer.AddGrowableCol(1)
         choiceSizer.Add(cameraLabel, 0, wx.ALIGN_LEFT)
         choiceSizer.Add(self._cameraChoice, 1, wx.EXPAND)
@@ -1283,7 +1283,7 @@ class SearchView(BaseView):
         except DatabaseError as e:
             self._logger.error("Database exception during search.",
                                exc_info=True)
-            if e.message in kCorruptDbErrorStrings:
+            if str(e) in kCorruptDbErrorStrings:
                 self._backEndClient.sendCorruptDbMessage()
             raise
 
@@ -1808,7 +1808,7 @@ class SearchView(BaseView):
                     return
 
                 absMs = self._resultsModel.getCurrentAbsoluteMs()
-                rewindAmt = _kMaxCacheDurationMs/2
+                rewindAmt = _kMaxCacheDurationMs//2
 
                 if (absMs + rewindAmt) > stopTime:
                     startTime = (stopTime - _kMaxCacheDurationMs) + 1
@@ -1835,7 +1835,7 @@ class SearchView(BaseView):
                                     style=wx.PD_APP_MODAL)
             progDlg.Bind(wx.EVT_ACTIVATE, self.OnDeleteProgressActivate)
             try:
-                mid = (stopTime+startTime)/2
+                mid = (stopTime+startTime)//2
                 while len(self._clipManager.getFilesBetween(cameraName,
                                                             mid, mid)):
                     progDlg.Pulse()

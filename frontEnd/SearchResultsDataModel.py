@@ -1704,7 +1704,7 @@ class SearchResultsDataModel(wx.EvtHandler, AbstractModel):
                 filename = nextFilename
                 fileStartMs = nextFileStartMs
 
-            previewMs = startTime + ((stopTime - startTime) / 2)
+            previewMs = startTime + ((stopTime - startTime) // 2)
             clipInfo = MatchingClipInfo(self._cacheCamera, startTime, stopTime,
                                         startTime, previewMs, [], [], False,
                                         filename, fileStartMs)

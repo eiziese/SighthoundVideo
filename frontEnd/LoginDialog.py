@@ -112,7 +112,7 @@ _kPasswordLabel = "Password:"
 _kPadding = 16
 
 _kConnectCheckIntervalSec = .1
-_kMaxConnectRetries = 30/_kConnectCheckIntervalSec
+_kMaxConnectRetries = 30//_kConnectCheckIntervalSec
 
 _kEMailRegex = re.compile('^[0-9a-zA-Z._%+-]+@[0-9a-zA-Z.-]+\.[a-zA-Z]{2,63}$')
 
@@ -206,7 +206,7 @@ class LoginDialog(wx.Dialog):
 
             # Fill the field sizer
             fieldSizer = wx.BoxSizer(wx.VERTICAL)
-            gridSizer = wx.FlexGridSizer(rows=0, cols=2, vgap=_kPadding/2,
+            gridSizer = wx.FlexGridSizer(rows=0, cols=2, vgap=_kPadding//2,
                     hgap=4)
             gridSizer.Add(userLabel, 0, wx.ALIGN_CENTER_VERTICAL)
             gridSizer.Add(self._userField)
