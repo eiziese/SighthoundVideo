@@ -72,17 +72,17 @@ def ensureUnicode(strOrUnicode, encoding="utf-8"):
 
     Note: doctest examples have an extra backslash in them to make doctest work.
 
-    >>> ensureUnicode('Sighthound\xc2\xae Video')
-    u'Sighthound\\xae Video'
+    >>> ensureUnicode(b'Sighthound\\xc2\\xae Video') == 'Sighthound\\xae Video'
+    True
 
-    >>> ensureUnicode(ensureUnicode('Sighthound\xc2\xae Video'))
-    u'Sighthound\\xae Video'
+    >>> ensureUnicode(ensureUnicode(b'Sighthound\\xc2\\xae Video')) == 'Sighthound\\xae Video'
+    True
 
-    >>> ensureUnicode('Sighthound\xae Video', 'windows-1252')
-    u'Sighthound\\xae Video'
+    >>> ensureUnicode(b'Sighthound\\xae Video', 'windows-1252') == 'Sighthound\\xae Video'
+    True
 
-    >>> ensureUnicode(u'Sighthound\xae Video', 'windows-1252')
-    u'Sighthound\\xae Video'
+    >>> ensureUnicode('Sighthound\\xae Video', 'windows-1252') == 'Sighthound\\xae Video'
+    True
 
 
     @param  strOrUnicode  A unicode object, or a string encoded w/ the passed
@@ -97,20 +97,43 @@ def ensureUnicode(strOrUnicode, encoding="utf-8"):
 
     if isinstance(strOrUnicode, str):
         return strOrUnicode
+    elif isinstance(strOrUnicode, (bytes, bytearray)):
+        return bytes(strOrUnicode).decode(encoding)
     else:
-        return strOrUnicode.decode(encoding)
+        return str(strOrUnicode)
 
 
 ##############################################################################
 def ensureUtf8(strOrUnicode, encoding="utf-8"):
-    """A shortcut for ensureUnicode(usn, encoding).encode('utf-8').
+    """Return a text (str) version of the given string.
 
-    @param  strOrUnicode  A unicode object, or a string encoded w/ the passed
+    In Python 2 this returned a UTF-8 encoded byte string, which was the
+    native "str" type and so was used freely in log messages, URLs and paths.
+    In Python 3 the native string type is unicode text, so this now returns
+    the same thing as ensureUnicode().  Code that really needs bytes (hashing,
+    base64, sockets, raw ctypes buffers) should call ensureUtf8Bytes().
+
+    Note that ctypes functions declared with vitaToolbox.ctypesUtils.CStr
+    argument types accept str directly and encode it as UTF-8.
+
+    @param  strOrUnicode  A str object, or bytes encoded w/ the passed
                           encoding.
-    @param  encoding      If strOrUnicode is not of type unicode, it will be
-                          decoded using this encoding.
-    @return s             The result of:
-                            ensureUnicode(usn, encoding).encode('utf-8')
+    @param  encoding      If strOrUnicode is bytes, it will be decoded using
+                          this encoding.
+    @return s             A str.
+    """
+    return ensureUnicode(strOrUnicode, encoding)
+
+
+##############################################################################
+def ensureUtf8Bytes(strOrUnicode, encoding="utf-8"):
+    """Return the given string as UTF-8 encoded bytes.
+
+    @param  strOrUnicode  A str object, or bytes encoded w/ the passed
+                          encoding.
+    @param  encoding      If strOrUnicode is bytes, it will be decoded using
+                          this encoding first.
+    @return b             UTF-8 encoded bytes.
     """
     return ensureUnicode(strOrUnicode, encoding).encode('utf-8')
 
@@ -123,7 +146,7 @@ def simplifyString(strOrUnicode, encoding="utf-8"):
                           encoding.
     @return hash          A hash of strOrUnicode.
     """
-    return hashlib.md5(ensureUtf8(strOrUnicode)).hexdigest()
+    return hashlib.md5(ensureUtf8Bytes(strOrUnicode)).hexdigest()
 
 
 ##############################################################################

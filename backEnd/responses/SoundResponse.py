@@ -76,9 +76,6 @@ class SoundResponse(BaseResponse):
         soundPath = paramDict.get(_kSoundPathLookup,'')
 
         # We should always be passing as unicode, but we weren't previously,
-        # hence this test.
-        if type(soundPath) == str:
-            soundPath = soundPath.encode('utf-8')
 
         self._popenParamList = getLaunchParameters()
         self._popenParamList.extend(["--sound", soundPath])
@@ -170,7 +167,7 @@ def playSound(soundPath, catchExceptions=True):
     @param  catchExceptions  If True exceptions will be caught and ignored.
     """
     try:
-        if type(soundPath) == str:
+        if isinstance(soundPath, bytes):
             soundPath = soundPath.decode('utf-8')
 
         pyAudioInst = pyaudio.PyAudio()

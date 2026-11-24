@@ -43,6 +43,7 @@ Contains an interface to c volume information modules.
 
 import ctypes
 from ctypes import c_char_p, c_void_p
+from vitaToolbox.ctypesUtils.CStr import c_utf8_p, fromCStr
 import os
 import sys
 import subprocess
@@ -58,10 +59,10 @@ if sys.platform == 'darwin':
 
     _volumeUtils = LoadLibrary(None, _libName)
 
-    _volumeUtils.getVolumeName.argtypes = [c_char_p]
+    _volumeUtils.getVolumeName.argtypes = [c_utf8_p]
     _volumeUtils.getVolumeName.restype = c_void_p
     _volumeUtils.freeVolumeName.argtypes = [c_void_p]
-    _volumeUtils.getVolumeType.argtypes = [c_char_p]
+    _volumeUtils.getVolumeType.argtypes = [c_utf8_p]
     _volumeUtils.getVolumeType.restype = c_char_p
 
 
@@ -111,15 +112,15 @@ def getVolumeNameAndType(path):
     volType = ""
 
     # Make sure our path is Unicode.  Convert to Unicode if it isn't.
-    if type(path) == str:
+    if isinstance(path, bytes):
         path = path.decode('utf-8')
 
     if sys.platform == 'darwin':
-        volNamePtr = _volumeUtils.getVolumeName(path.encode('utf-8'))
+        volNamePtr = _volumeUtils.getVolumeName(path)
         if volNamePtr:
-            volName = c_char_p(volNamePtr).value
+            volName = fromCStr(c_char_p(volNamePtr).value)
             _volumeUtils.freeVolumeName(volNamePtr)
-        volType = _volumeUtils.getVolumeType(path.encode('utf-8'))
+        volType = fromCStr(_volumeUtils.getVolumeType(path))
     else:
         # The path must end in a trailing backslash, see
         # http://msdn.microsoft.com/en-us/library/aa364993%28VS.85%29.aspx

@@ -74,9 +74,6 @@ class CommandResponse(BaseResponse):
 
         command = paramDict.get(kCommandResponseLookup, '')
 
-        # We should always be passing as unicode.
-        if type(command) == str:
-            command = command.encode('utf-8')
 
         # Since shlex.split only supports POSIX parsing, we
         # recreate that function manually here, but setting the

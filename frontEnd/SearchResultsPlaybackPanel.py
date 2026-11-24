@@ -1630,7 +1630,7 @@ class SearchResultsPlaybackPanel(BorderImagePanel):
         clipManager = ClipManager(self._logger)
         clipManager.open(clipDbPath)
         cameraLocations = clipManager.getCameraLocations()
-        cameraLocations.sort(cmp=lambda x,y: cmp(x.lower(), y.lower()))
+        cameraLocations.sort(key=lambda x: x.lower())
 
         currentCamera = self._resultsModel.getCurrentCameraName()
         if self._resultsModel.isVideoLoaded():

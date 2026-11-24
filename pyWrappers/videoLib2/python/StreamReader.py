@@ -100,13 +100,13 @@ class CodecConfig(Structure):
 
 
 
-LOGFUNC = CFUNCTYPE(None, c_int, c_char_p)
+from vitaToolbox.ctypesUtils.CStr import LOGFUNC, makeCLogFn, c_utf8_p, fromCStr, toCStr
 
 # Set function argument and return types
-_videolib.enable_packet_capture.argtypes = [c_char_p, c_char_p, LOGFUNC]
+_videolib.enable_packet_capture.argtypes = [c_utf8_p, c_utf8_p, LOGFUNC]
 _videolib.enable_packet_capture.restype = c_int
-_videolib.open_stream.argtypes = [c_char_p, c_char_p, c_int, c_int, c_int,
-                                  c_char_p, POINTER(CodecConfig),
+_videolib.open_stream.argtypes = [c_utf8_p, c_utf8_p, c_int, c_int, c_int,
+                                  c_utf8_p, POINTER(CodecConfig),
                                   c_int, c_int, LOGFUNC]
 _videolib.open_stream.restype = c_void_p
 _videolib.free_stream_data.argtypes = [c_void_p]
@@ -131,7 +131,7 @@ _videolib.get_proc_width.argtypes = [c_void_p]
 _videolib.get_proc_width.restype = c_int
 _videolib.get_proc_height.argtypes = [c_void_p]
 _videolib.get_proc_height.restype = c_int
-_videolib.open_mmap.argtypes = [c_void_p, c_char_p]
+_videolib.open_mmap.argtypes = [c_void_p, c_utf8_p]
 _videolib.open_mmap.restype = c_int
 _videolib.is_running.argtypes = [c_void_p]
 _videolib.is_running.restype = c_int
@@ -140,7 +140,7 @@ _videolib.set_mmap_params.argtypes = [c_void_p, c_int, c_int, c_int, c_int]
 _videolib.set_audio_volume.argtypes = [c_void_p, c_int]
 _videolib.set_live_stream_limits.argtypes = [c_void_p, c_int, c_int]
 _videolib.set_live_stream_limits.restype = c_int
-_videolib.enable_live_stream.argtypes = [c_void_p, c_int, c_char_p, c_int, c_longlong]
+_videolib.enable_live_stream.argtypes = [c_void_p, c_int, c_utf8_p, c_int, c_longlong]
 _videolib.enable_live_stream.restype = c_int
 _videolib.disable_live_stream.argtypes = [c_void_p, c_int]
 _videolib.get_newest_frame_as_jpeg.argtypes = [c_void_p, c_int, c_int,
@@ -149,11 +149,11 @@ _videolib.get_newest_frame_as_jpeg.restype = c_void_p
 _videolib.free_newest_frame.argtypes = [c_void_p]
 _videolib.get_initial_frame_buffer_size.argtypes = [c_void_p]
 _videolib.get_initial_frame_buffer_size.restype = c_int
-_videolib.move_recorded_file.argtypes = [LOGFUNC, c_char_p, c_char_p]
+_videolib.move_recorded_file.argtypes = [LOGFUNC, c_utf8_p, c_utf8_p]
 _videolib.move_recorded_file.restype = c_int
 _videolib.videolib_get_hw_devices.argtypes = [ POINTER(c_char_p), c_int ]
 _videolib.videolib_get_hw_devices.restype = c_int
-_videolib.videolib_set_hw_device.argtypes = [ c_char_p ]
+_videolib.videolib_set_hw_device.argtypes = [ c_utf8_p ]
 _videolib.videolib_set_hw_device.restype = c_int
 
 
@@ -199,7 +199,7 @@ class StreamFrame(object):
         self.height = self.structPtr.contents.procHeight
         self.wasResized = self.structPtr.contents.wasResized > 0
         self.ms = self.structPtr.contents.ms
-        self.filename = self.structPtr.contents.filename
+        self.filename = fromCStr(self.structPtr.contents.filename)
         self.dummy = self.structPtr.contents.procBuffer is None
 
         # Add a direct reference to the structPtr.  That way memory will be
@@ -242,7 +242,7 @@ class StreamReader(object):
                                     if unknown
         """
         if logFn is None:
-            logFn = LOGFUNC(getStderrLogCB())
+            logFn = makeCLogFn(getStderrLogCB())
 
         # Save parameters
         self.locationName = name
@@ -399,7 +399,7 @@ class StreamReader(object):
                                     -3 if the capture is already enabled.
         """
         if logFn is None:
-            logFn = LOGFUNC(getStderrLogCB())
+            logFn = makeCLogFn(getStderrLogCB())
 
         return _videolib.enable_packet_capture(
                 captureLocation, cameraUri, logFn
@@ -599,7 +599,7 @@ class StreamReader(object):
     ###########################################################
     def _finalizeMoverThread(self, blockIfRunning):
         if self._moverThread is not None:
-            if self._moverThread.isAlive():
+            if self._moverThread.is_alive():
                 if not blockIfRunning:
                     # The thread hasn't finished copying the file yet; let it run
                     return
@@ -653,8 +653,9 @@ class StreamReader(object):
         if not result:
             return None
 
-        if self._clipManager and result.contents.filename != self._curFilePath:
-            self._curFilePath = result.contents.filename
+        resultFilename = fromCStr(result.contents.filename)
+        if self._clipManager and resultFilename != self._curFilePath:
+            self._curFilePath = resultFilename
             self._addFileToDb()
             self._prevFilename = self._curFilename
             self._prevDirPath = self._curDirPath
@@ -813,7 +814,7 @@ def getHardwareDevicesList(logFn = None):
     res = []
     if count > 0:
         for i in range(count):
-            res.append(arr[i])
+            res.append(fromCStr(arr[i]))
     return res
 
 
@@ -835,7 +836,7 @@ def getLocalCameraNames(logFn = None):
     Note that the cameras may or may not be in use by other programs.
     """
     if logFn is None:
-        logFn = LOGFUNC(getStderrLogCB())
+        logFn = makeCLogFn(getStderrLogCB())
 
     cameraNames = []
 
@@ -857,7 +858,7 @@ def getLocalCameraNames(logFn = None):
     for i in range(0, n):
 
         try:
-            name = ensureUnicode(str(_videolib.get_local_camera_name(i)))
+            name = fromCStr(_videolib.get_local_camera_name(i))
         except:
             logFn(kLogLevelError, "Failed to get local camera name.")
             name = "Unknown Device %s" % str(i)
@@ -917,10 +918,10 @@ def getCodecConfig(configDir):
     codecConfig.max_bit_rate = parser.getint(kSectionVideo, "max_bit_rate")
     codecConfig.gop_size = parser.getint(kSectionVideo, "gop_size")
     codecConfig.keyint_min = parser.getint(kSectionVideo, "keyint_min")
-    codecConfig.preset = parser.get(kSectionVideo, "preset")
-    codecConfig.max_width = parser.get(kSectionVideo, "max_width")
-    codecConfig.max_height= parser.get(kSectionVideo, "max_height")
-    codecConfig.sv_profile= parser.get(kSectionVideo, "sv_profile")
+    codecConfig.preset = toCStr(parser.get(kSectionVideo, "preset"))
+    codecConfig.max_width = parser.getint(kSectionVideo, "max_width")
+    codecConfig.max_height= parser.getint(kSectionVideo, "max_height")
+    codecConfig.sv_profile= parser.getint(kSectionVideo, "sv_profile")
 
     return codecConfig
 

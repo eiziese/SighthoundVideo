@@ -65,7 +65,7 @@ from videoLib2.python.StreamReader import kPacketCaptureErrCodes
 from .MessageIds import msgIdPacketCaptureStatus, msgIdPacketCaptureEnabled
 
 
-LOGFUNC = ctypes.CFUNCTYPE(None, ctypes.c_int, ctypes.c_char_p)
+from vitaToolbox.ctypesUtils.CStr import LOGFUNC, makeCLogFn
 
 _kIsWin = "win32" == sys.platform
 
@@ -140,7 +140,7 @@ def getCLogFunc(filename):
     def logFile(logLevel, msg):
         with open(filename, "a") as fp:
             fp.write("%s - %s\n" % (logLevel, msg))
-    return LOGFUNC(logFile)
+    return makeCLogFn(logFile)
 
 
 ###############################################################################

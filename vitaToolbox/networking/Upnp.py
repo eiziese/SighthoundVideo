@@ -58,7 +58,7 @@ import copy
 import netifaces
 
 # Toolbox imports...
-from vitaToolbox.strUtils.EnsureUnicode import ensureUtf8
+from vitaToolbox.strUtils.EnsureUnicode import ensureUtf8, ensureUtf8Bytes
 from vitaToolbox.networking.XmlUtils import vitaParseXML
 
 # Local imports...
@@ -1789,7 +1789,7 @@ def extractUsnFromUpnpUrl(url):
             # Old-style; note that we can't use 'hostname', since that
             # does a lower()
             usn = urllib.parse.unquote(splitResult.netloc.split('@', 1)[-1])
-            return usn.decode('utf-8')
+            return usn
 
         # Get the hostname; if it's blank or None, that's not a valid UPNP URL.
         hostname = splitResult.hostname
@@ -1863,7 +1863,7 @@ def constructUpnpUrl(usn, username=None, password=None, pathPart=None,
     # replace it with 9 (which should be unused).  We also put a "."
     # every 16 characters, to make it look pretty and keep any part
     # from being >63 characters...
-    encodedUsn = base64.b32encode(ensureUtf8(usn))
+    encodedUsn = base64.b32encode(ensureUtf8Bytes(usn)).decode('ascii')
     encodedUsn = encodedUsn.lower()
     encodedUsn = encodedUsn.replace('=', '9')
     encodedUsn = re.sub(r'(.{16})', r'\1.', encodedUsn).rstrip('.')

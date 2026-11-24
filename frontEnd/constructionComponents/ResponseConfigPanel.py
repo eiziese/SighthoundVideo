@@ -308,7 +308,7 @@ class WebhookEditor(wx.Dialog):
         # And we'll do a '-', too, but only because Kevin ran into it
         content = re.sub('\u2014','-',content)
         # Blanket replace things we do not understand with question marks
-        content = content.encode('ascii', 'replace')
+        content = content.encode('ascii', 'replace').decode('ascii')
         return content
 
     ###########################################################
@@ -999,8 +999,6 @@ class ResponseConfigPanel(ConfigPanel):
                           wx.OK | wx.ICON_ERROR, self.GetTopLevelParent())
             return
 
-        if type(command) == str:
-            command = command.encode('utf-8')
 
         # Since shlex.split only supports POSIX parsing, we
         # recreate that function manually here, but setting the
@@ -1094,7 +1092,7 @@ def checkResponses(dataModel, backEndClient, topLevelParent):
                 toAddrs = emailSettings.get('toAddrs', "")
 
             try:
-                toAddrs = toAddrs.encode('ascii', 'strict')
+                toAddrs = toAddrs.encode('ascii', 'strict').decode('ascii')
             except UnicodeEncodeError as e:
                 wx.MessageBox(_kBadEmailAddrStr % (e.object[e.start:e.start+1]),
                               _kBadEmailAddrTitleStr,

@@ -54,54 +54,9 @@ import traceback, tempfile, time, uuid
 _kIsWin = "win32" == sys.platform
 
 
-def get_utf8_arguments_windows_only():
-    # Fix for [SV-194]:
-    # <http://bugs.python.org/issue1602>
-    #   -- Shows over 7 years worth of developers arguing over this bug.
-    # <http://bugs.python.org/issue2128>
-    #   -- Provides code workaround for Python 2.X (fixed in Python 3.X).
-    # The MSW consoles (CMD and PowerShell) do not support unicode input and
-    # output properly. Because of this, the arguments supplied to the
-    # interpreter might very well be in unicode, but the interpreter will
-    # translate it into ASCII because Microsoft doesn't believe in sanity and
-    # standards. To fix this, we get the command line arguments in unicode
-    # directly by using win32 API calls. Then we do some small modifications
-    # and assign to 'sys.argv' so that it can be available app-wide.
-
-    from ctypes import WINFUNCTYPE, windll, POINTER, byref, c_int
-    from ctypes.wintypes import LPWSTR, LPCWSTR
-    GetCommandLineW = WINFUNCTYPE(LPWSTR)(("GetCommandLineW", windll.kernel32))
-    CommandLineToArgvW = WINFUNCTYPE(POINTER(LPWSTR), LPCWSTR, POINTER(c_int)) \
-        (("CommandLineToArgvW", windll.shell32))
-    argc = c_int(0)
-    argv_unicode = CommandLineToArgvW(GetCommandLineW(), byref(argc))
-    argv = [argv_unicode[i].encode('utf-8') for i in range(0, argc.value)]
-
-    if not hasattr(sys, 'frozen'):
-        # If this is an executable produced by py2exe or bbfreeze, then it will
-        # have been invoked directly. Otherwise, unicode_argv[0] is the Python
-        # interpreter, so skip that.
-        argv = argv[1:]
-
-        # Also skip option arguments to the Python interpreter.
-        while len(argv) > 0:
-            arg = argv[0]
-            if not arg.startswith("-") or arg == "-":
-                break
-            argv = argv[1:]
-            if arg == '-m':
-                # sys.argv[0] should really be the absolute path of the module source,
-                # but never mind
-                break
-            if arg == '-c':
-                argv[0] = '-c'
-                break
-    # Make our changes available app-wide...
-    sys.argv = argv
-
-if hasattr(sys, 'frozen'):
-    if _kIsWin:
-        get_utf8_arguments_windows_only()
+# Python 2 needed a GetCommandLineW() workaround here to get unicode command
+# line arguments on Windows ([SV-194], <http://bugs.python.org/issue2128>).
+# Python 3 always provides sys.argv as unicode, so it's no longer needed.
 
 
 # TODO: Do we still need this?  All this is doing is forcing linecache.getline

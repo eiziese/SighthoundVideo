@@ -181,7 +181,7 @@ def _loadPrefsIfNeeded(wantForce=False):
         _prefs = {}
         userDataDir = getUserLocalDataDir()
         try:
-            user = ' ' + getpass.getuser().encode("utf-8")
+            user = ' ' + getpass.getuser()
         except:
             user = None
         userNames = [""] if user is None else [user, ""]
@@ -213,7 +213,7 @@ def _savePrefs():
         if not os.path.isdir(userDataDir):
             os.mkdir(userDataDir)
         try:
-            user = ' ' + getpass.getuser().encode("utf-8")
+            user = ' ' + getpass.getuser()
         except:
             user = ""
         path = os.path.join(userDataDir, _kPrefsFileFmt % user)

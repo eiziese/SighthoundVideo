@@ -22,6 +22,7 @@ from ctypes import cast, c_int, c_void_p, c_char_p, c_uint64, c_uint32, c_ubyte
 
 # Local imports...
 from .LibraryHelper import load_library as _load_library
+from vitaToolbox.ctypesUtils.CStr import c_utf8_p, fromCStr
 
 
 ##############################################################################
@@ -173,7 +174,7 @@ def loadSentry(libLoaderCallback, libPath):
     _initVideoPipeline_c.restype = c_void_p
     _initVideoPipeline_c.argtypes = [
         c_void_p,
-        c_char_p,
+        c_utf8_p,
     ]
 
     _freeVideoPipeline_c = _sentry_lib.delete_py_sv_sentry_VideoPipeline
@@ -413,7 +414,7 @@ class ObjectCollector (object):
 
         @return objId       The id for this object assigned by the database
         """
-        return self.addObject(msTimestamp, objectType)
+        return self.addObject(msTimestamp, fromCStr(objectType))
 
 
     ##################################################
@@ -443,7 +444,7 @@ class ObjectCollector (object):
                 bbox.x1, bbox.y1,
                 bbox.x2, bbox.y2,
             ),
-            objectType,
+            fromCStr(objectType),
         )
 
     ##################################################

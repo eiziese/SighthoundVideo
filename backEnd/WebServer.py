@@ -39,6 +39,7 @@
 import sys, os, socket, time, subprocess, shutil, hashlib, base64, http.client, re
 import traceback, random, pickle, webstuff, MessageIds, uuid
 import ctypes
+from vitaToolbox.ctypesUtils.CStr import makeCStrArray
 import urllib.request, urllib.parse, urllib.error
 
 from subprocess import Popen, PIPE
@@ -475,7 +476,7 @@ def _createKeyPairAndCertificate(basePath, contact, name, logger):
                 try:
                     env3[str(k)] = str(v)  # must _not_ be Unicode apparently
                 except:
-                    logger.error("Failed to copy env key=" + k.encode('utf-8') + " value=" + v.encode('utf-8'))
+                    logger.error("Failed to copy env key=" + k + " value=" + v)
             sinf = subprocess.STARTUPINFO()
             sinf.dwFlags |= subprocess.STARTF_USESHOWWINDOW
             proc = subprocess.Popen(cmd,
@@ -560,9 +561,7 @@ def runNginx(*args):
                  available to it via the common argc,argv parameters.
     """
     cdll = ctypes.CDLL(webstuff.shared_library())
-    argv = (ctypes.c_char_p * (len(args) + 1))()
-    argv[:-1] = args
-    argv[-1] = None
+    argv = makeCStrArray(args)
     argc = len(argv) - 1
     nginxExitcode = cdll.main(argc, argv)
     sys.exit(nginxExitcode)
@@ -699,7 +698,7 @@ class WebServer(object):
         s[kStatusKeyCertificateId] = self._certificateId
         s[kStatusKeyNumber] = self._lastStatus.get(
             kStatusKeyNumber, random.randint(0, 500000))
-        if 0 == cmp(self._lastStatus, s):
+        if self._lastStatus == s:
             return
         tmpfl = os.path.join(self._mainDir,
             "%s.%04x" % (kStatusFile, random.randint(0, 0xffff)))
@@ -981,8 +980,8 @@ class WebServer(object):
             # otherwise Popen is going to fail ...
             fsenc = sys.getfilesystemencoding()
             cmd = [exe,
-                '-c', ensureUnicode(self._configFile).encode(fsenc),
-                '-p', ensureUnicode(self._workDir   ).encode(fsenc)]
+                '-c', ensureUnicode(self._configFile),
+                '-p', ensureUnicode(self._workDir   )]
         else:
             cmd = [exe, '-c', _kConfigName, '-p', "."]
             os.chdir(self._workDir)

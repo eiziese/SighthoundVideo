@@ -172,7 +172,7 @@ def sendSimpleEmail(message, fromAddr, toAddrs, subject, #PYCHECKER OK: Too many
     # Make the message...
     msg = MIMEMultipart()
     if isinstance(message, str):
-        msg.attach(MIMEText(message.encode('utf-8'), _charset='utf-8'))
+        msg.attach(MIMEText(message, _charset='utf-8'))
     else:
         msg.attach(MIMEText(message))
     for (partName, img) in imageParts:

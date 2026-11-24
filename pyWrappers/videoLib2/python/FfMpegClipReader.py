@@ -48,7 +48,7 @@ class BoxOverlayInfo(Structure):
     _fields_ = [("ms", c_longlong),
                 ("drawboxParams", c_char_p)]
     def _toString(self):
-        return "[ms=" + str(self.ms) + " params=" + str(self.drawboxParams) + "]"
+        return "[ms=" + str(self.ms) + " params=" + str(fromCStr(self.drawboxParams)) + "]"
     def __repr__(self):
         return self._toString()
     def __str__(self):
@@ -65,10 +65,10 @@ class FfMpegClipFrameStruct(Structure):
 
 
 
-LOGFUNC = CFUNCTYPE(None, c_int, c_char_p)
+from vitaToolbox.ctypesUtils.CStr import LOGFUNC, makeCLogFn, c_utf8_p, fromCStr, toCStr
 
 # Set function argument and return types
-_lib.open_clip.argtypes = [c_char_p, c_int, c_int, c_uint64, c_int, c_int, c_int, c_int, c_int, c_int, POINTER(BoxOverlayInfo), c_int, POINTER(BoxOverlayInfo), LOGFUNC]
+_lib.open_clip.argtypes = [c_utf8_p, c_int, c_int, c_uint64, c_int, c_int, c_int, c_int, c_int, c_int, POINTER(BoxOverlayInfo), c_int, POINTER(BoxOverlayInfo), LOGFUNC]
 _lib.open_clip.restype = c_void_p
 _lib.get_output_width.argtypes = [c_void_p]
 _lib.get_output_width.restype = c_int
@@ -96,9 +96,9 @@ _lib.get_frame_at.restype = POINTER(FfMpegClipFrameStruct)
 _lib.free_clip_frame.argtypes = [POINTER(POINTER(FfMpegClipFrameStruct))]
 _lib.get_ms_list.argtypes = [c_void_p]
 _lib.get_ms_list.restype = POINTER(c_longlong)
-_lib.get_ms_list2.argtypes = [c_char_p, LOGFUNC]
+_lib.get_ms_list2.argtypes = [c_utf8_p, LOGFUNC]
 _lib.get_ms_list2.restype = POINTER(c_longlong)
-_lib.get_duration.argtypes = [c_char_p, LOGFUNC]
+_lib.get_duration.argtypes = [c_utf8_p, LOGFUNC]
 _lib.get_duration.restype = c_int64
 _lib.free_ms_list.argtypes = [POINTER(POINTER(c_longlong))]
 _lib.set_output_size.argtypes = [c_void_p, c_int, c_int]
@@ -197,7 +197,7 @@ def getDuration(filename, logFn=None):
     """ A light(er)-weight utility to retrieve clip duration
     """
     if logFn is None:
-        logFn = LOGFUNC(getStderrLogCB())
+        logFn = makeCLogFn(getStderrLogCB())
 
     return _lib.get_duration(ensureUtf8(filename), logFn)
 
@@ -206,7 +206,7 @@ def getMsList(filename, logFn=None):
     """ A light(er)-weight utility to retrieve frame timestamps of a file
     """
     if logFn is None:
-        logFn = LOGFUNC(getStderrLogCB())
+        logFn = makeCLogFn(getStderrLogCB())
 
     msListPtr = _lib.get_ms_list2(ensureUtf8(filename), logFn)
     if msListPtr:
@@ -229,7 +229,7 @@ class FfMpegClipReader(object):
                             passing to ctypes.
         """
         if logFn is None:
-            logFn = LOGFUNC(getStderrLogCB())
+            logFn = makeCLogFn(getStderrLogCB())
         self._logFn = logFn
 
         self._clip = None
@@ -283,11 +283,11 @@ class FfMpegClipReader(object):
 
         for i in range(numBoxes):
             ms, text = boxList[i]
-            boxes[i] = BoxOverlayInfo(ms, text)
+            boxes[i] = BoxOverlayInfo(ms, toCStr(text))
 
         for i in range(numZones):
             ms, text = zonesList[i]
-            zones[i] = BoxOverlayInfo(ms, text)
+            zones[i] = BoxOverlayInfo(ms, toCStr(text))
 
         try:
             self._clip = c_void_p(_lib.open_clip( ensureUtf8(filename),

@@ -217,14 +217,14 @@ def getRemotePathsFromSettings():
             try:
                 # Load the rule
                 ruleFilePath = os.path.join(ruleDir, fileName)
-                ruleFile = file(ruleFilePath, 'r')
+                ruleFile = open(ruleFilePath, 'r')
                 rule = pickle.load(ruleFile)
                 ruleFile.close()
 
                 # Load it's associated query
                 queryFileName = rule.getQueryName()+kQueryExt
                 queryFilePath = os.path.join(ruleDir, queryFileName)
-                queryFile = file(queryFilePath, 'r')
+                queryFile = open(queryFilePath, 'r')
                 queryModel = pickle.load(queryFile)
                 queryFile.close()
 

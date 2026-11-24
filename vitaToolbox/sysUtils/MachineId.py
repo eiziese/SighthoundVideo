@@ -60,7 +60,7 @@ def _machine_id_osx():
     iokit.IOServiceMatching.restype = c_void_p
     mservice = iokit.IOServiceGetMatchingService(c_void_p.in_dll(iokit,
         "kIOMasterPortDefault"),
-        iokit.IOServiceMatching("IOPlatformExpertDevice"))
+        iokit.IOServiceMatching(b"IOPlatformExpertDevice"))
 
     allocator = c_void_p.in_dll(coref, "kCFAllocatorDefault")
 
@@ -78,6 +78,8 @@ def _machine_id_osx():
         coref.CFStringGetCStringPtr.argtypes = [c_void_p, c_uint32]
         coref.CFStringGetCStringPtr.restype = c_char_p
         result = coref.CFStringGetCStringPtr(serNum, 0)
+        if result is not None:
+            result = result.decode('mac_roman')
 
     iokit.IOObjectRelease.argtypes = [c_void_p]
     iokit.IOObjectRelease(mservice)

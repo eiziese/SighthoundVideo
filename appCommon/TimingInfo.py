@@ -100,7 +100,7 @@ class TimingInfo( object ):
         for key in dictIn:
             # maybe non-ascii chars
             valueAsUnicode  = str( dictIn[ key ])
-            valueAsAscii    = valueAsUnicode.encode( 'ascii', errors='replace' )
+            valueAsAscii    = valueAsUnicode.encode( 'ascii', errors='replace' ).decode( 'ascii' )
 
             msg += str( key ) + '=\"' + valueAsAscii + '\"  '
             if TimingInfo.kKeySource == key:

@@ -264,7 +264,7 @@ class FtpSetupDialog(wx.Dialog):
             desc = _kHostDescStr
             field = self._hostField
             ftpConfig['host'] = \
-                field.GetValue().encode('ascii', 'strict').strip()
+                field.GetValue().encode('ascii', 'strict').decode('ascii').strip()
         except UnicodeEncodeError as e:
             assert desc is not None
             field.SetFocus()

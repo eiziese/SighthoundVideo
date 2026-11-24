@@ -1904,7 +1904,6 @@ class _DetectedCamerasScreen(_BasePage):
                 editedDevId = extractUsnFromUpnpUrl(self.wizard.cameraUri)
             elif isOnvifUrl(self.wizard.cameraUri):
                 editedDevId = extractUuidFromOnvifUrl(self.wizard.cameraUri)
-            editedDevId = editedDevId.encode('utf-8')
 
             locations = self.wizard.backEndClient.getCameraLocations()
             for location in locations:
@@ -1916,7 +1915,6 @@ class _DetectedCamerasScreen(_BasePage):
                 elif not isUpnp and isOnvifUrl(uri):
                     devId = extractUuidFromOnvifUrl(uri)
                 if devId:
-                    devId = devId.encode('utf-8')
                     if devId != editedDevId:
                         configuredDevIds.append(devId)
 

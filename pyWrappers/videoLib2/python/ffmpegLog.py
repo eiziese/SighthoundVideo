@@ -11,6 +11,7 @@
 import ctypes
 
 from vitaToolbox.ctypesUtils.LoadLibrary import LoadLibrary
+from vitaToolbox.ctypesUtils.CStr import LOGFUNC, makeCLogFn
 
 
 
@@ -31,8 +32,7 @@ class FFmpegLog(object):
         super(FFmpegLog, self).__init__()
 
         self._lib = LoadLibrary(None, libName)
-        logFunc = ctypes.CFUNCTYPE(None, ctypes.c_int, ctypes.c_char_p)
-        self._lib.ffmpeg_log_open.argtypes = [logFunc, ctypes.c_int]
+        self._lib.ffmpeg_log_open.argtypes = [LOGFUNC, ctypes.c_int]
         self._lib.ffmpeg_log_open.restype = ctypes.c_int
         self._lib.ffmpeg_log_close.argtypes = []
         self._lib.ffmpeg_log_pause.argtypes = []
@@ -55,8 +55,7 @@ class FFmpegLog(object):
         """
         def _prefixer(level, msg, *args, **kwargs):
             logFn(level, self._prefix + msg, *args, **kwargs)
-        LOGFUNC = ctypes.CFUNCTYPE(None, ctypes.c_int, ctypes.c_char_p)
-        self._cLogFun = LOGFUNC(_prefixer)
+        self._cLogFun = makeCLogFn(_prefixer)
         return self._lib.ffmpeg_log_open(self._cLogFun, bufLen)
 
 

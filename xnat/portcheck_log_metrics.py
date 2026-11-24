@@ -151,7 +151,7 @@ for mo in list(mixedOpens.keys()):
             tm = time.strptime(itm[0], "%a %b %d %H:%M:%S %Y")
             dt = datetime.datetime(*(tm[0:6]))
             lns.append((dt, req[0], itm[1]))
-    lns.sort(cmp=lambda x,y: cmp(x[0], y[0]))
+    lns.sort(key=lambda x: x[0])
     print("writing %s ..." % fname)
     f = open(fname, "w")
     for ln in lns:

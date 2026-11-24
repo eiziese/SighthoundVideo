@@ -810,7 +810,7 @@ class BackEndApp(object):
         self._hardwareDevice = prefs.getPref(kHardwareAccelerationDevice)
         self._dataStorageLocation = prefs.getPref('dataDir')
         self._timePrefs = ( prefs.getPref('timePref12'), prefs.getPref('datePrefUS') )
-        if type(self._dataStorageLocation) == str:
+        if isinstance(self._dataStorageLocation, bytes):
             self._dataStorageLocation = self._dataStorageLocation.decode('utf-8')
 
         if self._dataStorageLocation is None:
@@ -833,7 +833,7 @@ class BackEndApp(object):
         }
 
         videoStorageLocation = prefs.getPref('videoDir')
-        if type(videoStorageLocation) == str:
+        if isinstance(videoStorageLocation, bytes):
             videoStorageLocation = videoStorageLocation.decode('utf-8')
         if videoStorageLocation is None:
             videoStorageLocation = os.path.join(self._userLocalDataDir,
@@ -1407,14 +1407,14 @@ class BackEndApp(object):
                 try:
                     # Load the rule
                     ruleFilePath = os.path.join(ruleDir, fileName)
-                    ruleFile = file(ruleFilePath, 'r')
+                    ruleFile = open(ruleFilePath, 'r')
                     rule = pickle.load(ruleFile)
                     ruleFile.close()
 
                     # Load it's associated query
                     queryFilePath = os.path.join(ruleDir,
                                                  rule.getQueryName()+kQueryExt)
-                    queryFile = file(queryFilePath, 'r')
+                    queryFile = open(queryFilePath, 'r')
                     queryModel = pickle.load(queryFile)
                     queryFile.close()
 
@@ -3284,7 +3284,7 @@ class BackEndApp(object):
                               new location will not be removed and the
                               databases will not be reset.
         """
-        if type(location) == str:
+        if isinstance(location, bytes):
             location = location.decode('utf-8')
         success = False
         try:

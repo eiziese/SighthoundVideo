@@ -38,8 +38,9 @@
 
 import ctypes
 from ctypes import c_char_p, c_void_p, c_longlong
+from vitaToolbox.ctypesUtils.CStr import c_utf8_p
 import os
-import statvfs
+
 import sys
 
 from vitaToolbox.ctypesUtils.LoadLibrary import LoadLibrary
@@ -54,9 +55,9 @@ if sys.platform == 'darwin':
 
     _volumeUtils = LoadLibrary(None, _libName)
 
-    _volumeUtils.getFreeDiskspace.argtypes = [c_char_p]
+    _volumeUtils.getFreeDiskspace.argtypes = [c_utf8_p]
     _volumeUtils.getFreeDiskspace.restype = c_longlong
-    _volumeUtils.getTotalDiskspace.argtypes = [c_char_p]
+    _volumeUtils.getTotalDiskspace.argtypes = [c_utf8_p]
     _volumeUtils.getTotalDiskspace.restype = c_longlong
 
 
@@ -78,7 +79,7 @@ def checkFreeSpace(path, minSizeMb, minPercentage,logger=None):
     if (minSizeMb > 0 and free <= minSizeMb*_kMegabyte) or \
        (minPercentage > 0 and pctFree <= minPercentage):
         if not logger is None:
-            logger.error("Only " + str(free/_kMegabyte) + "MB (" + str(pctFree) + "%) are free on drive containing path " + ensureUtf8(path) + \
+            logger.error("Only " + str(free//_kMegabyte) + "MB (" + str(pctFree) + "%) are free on drive containing path " + ensureUtf8(path) + \
                    ". Sighthound Video requires at least " + str(minSizeMb) + "MB and " + str(minPercentage) + "% free to record video.")
         return False
     return True

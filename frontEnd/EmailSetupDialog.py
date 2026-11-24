@@ -382,7 +382,7 @@ class EmailSetupDialog(wx.Dialog):
         @return toAddrs  The "to" addresses alerts should be sent to.
         """
         try:
-            return self._toAddrField.GetValue().encode('ascii', 'strict').strip()
+            return self._toAddrField.GetValue().encode('ascii', 'strict').decode('ascii').strip()
         except UnicodeEncodeError as e:
             self._notebook.ChangeSelection(0)
             self._toAddrField.SetFocus()
@@ -412,22 +412,22 @@ class EmailSetupDialog(wx.Dialog):
             desc = _kFromAddrDescStr
             field = self._fromAddrField
             emailConfig['fromAddr'] = \
-                field.GetValue().encode('ascii', 'strict').strip()
+                field.GetValue().encode('ascii', 'strict').decode('ascii').strip()
             desc = _kHostDescStr
             field = self._hostField
             emailConfig['host'] = \
-                field.GetValue().encode('ascii', 'strict').strip()
+                field.GetValue().encode('ascii', 'strict').decode('ascii').strip()
             desc = _kUserDescStr
             field = self._userField
             emailConfig['user'] = \
-                field.GetValue().encode('ascii', 'strict').strip()
+                field.GetValue().encode('ascii', 'strict').decode('ascii').strip()
             desc = _kPasswordDescStr
             field = self._passwordField
             emailConfig['password'] = \
-                field.GetValue().encode('ascii', 'strict').strip()
+                field.GetValue().encode('ascii', 'strict').decode('ascii').strip()
             desc = _kPasswordDescStr
             field = self._verifyPasswordField
-            verifyPassword = field.GetValue().encode('ascii', 'strict').strip()
+            verifyPassword = field.GetValue().encode('ascii', 'strict').decode('ascii').strip()
             emailConfig['imageInline'] = self._inlineImagesCheck.GetValue()
         except UnicodeEncodeError as e:
             assert desc is not None
@@ -608,7 +608,7 @@ class EmailSetupDialog(wx.Dialog):
                 # Get the TO address out, and make sure it's ASCII.  If not,
                 # show an error message and loop...
                 try:
-                    to = dlg.GetValue().encode('ascii', 'strict')
+                    to = dlg.GetValue().encode('ascii', 'strict').decode('ascii')
                 except UnicodeEncodeError as e:
                     wx.MessageBox(_kBadCharErrorStr % (
                                   _kToAddrDescStr, e.object[e.start:e.start+1]),

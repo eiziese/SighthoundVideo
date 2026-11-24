@@ -42,20 +42,20 @@ class BoxOverlayInfo(Structure):
 
 
 
-LOGFUNC = CFUNCTYPE(None, c_int, c_char_p)
+from vitaToolbox.ctypesUtils.CStr import LOGFUNC, makeCLogFn, c_utf8_p, fromCStr, toCStr
 PROGFUNC = CFUNCTYPE(c_int, c_int)
 
 # Set function argument and return types
 _videolib.create_clip.argtypes = [c_int, POINTER(c_char_p), POINTER(c_uint64),
-        c_uint64, c_uint64, c_char_p, POINTER(CodecConfig),
-        c_int, c_int, POINTER(BoxOverlayInfo), c_char_p, c_int, LOGFUNC, PROGFUNC]
+        c_uint64, c_uint64, c_utf8_p, POINTER(CodecConfig),
+        c_int, c_int, POINTER(BoxOverlayInfo), c_utf8_p, c_int, LOGFUNC, PROGFUNC]
 _videolib.create_clip.restype = c_uint64
 _videolib.preserve_aspect_ratio.argtypes = [c_int, c_int, POINTER(c_int),
         POINTER(c_int), c_int]
 _videolib.preserve_aspect_ratio.restype = None
 
 _videolib.fast_create_clip.argtypes = [c_int, POINTER(c_char_p), POINTER(c_uint64),
-        c_uint64, c_uint64, c_char_p, c_char_p, LOGFUNC, PROGFUNC]
+        c_uint64, c_uint64, c_utf8_p, c_utf8_p, LOGFUNC, PROGFUNC]
 _videolib.fast_create_clip.restype = c_uint64
 
 SetVideoLibDataPath()
@@ -83,7 +83,7 @@ def remuxClip(origFiles, newFile, firstMs, lastMs, configDir, extras,
     @return success    Actual offset of the clip, or -1 for error
     """
     if logFn is None:
-        logFn = LOGFUNC(lambda lvl, s: sys.stderr.write("%d: %s" % (lvl,s)))
+        logFn = makeCLogFn(lambda lvl, s: sys.stderr.write("%d: %s" % (lvl,s)))
     if progFn is None:
         progFn = PROGFUNC(defaultProggressCb)
 
@@ -107,11 +107,11 @@ def remuxClip(origFiles, newFile, firstMs, lastMs, configDir, extras,
 
     for i in range(numFiles):
         filename, offset = origFiles[i]
-        filenames[i] = filename.encode('utf-8')
+        filenames[i] = toCStr(filename)
         offsets[i] = offset
 
     res = _videolib.fast_create_clip(len(origFiles), filenames, offsets,
-            firstMs, lastMs, newFile.encode('utf-8'), fmt, logFn, progFn)
+            firstMs, lastMs, newFile, fmt, logFn, progFn)
     if res == _kCreateClipError:
         return -1
     return int(res)
@@ -175,7 +175,7 @@ def createClip(origFiles, newFile, firstMs, lastMs, configDir,
     @return success    Actual offset of the clip, or -1 for error
     """
     if logFn is None:
-        logFn = LOGFUNC(lambda lvl, s: sys.stderr.write("%d: %s" % (lvl,s)))
+        logFn = makeCLogFn(lambda lvl, s: sys.stderr.write("%d: %s" % (lvl,s)))
     if progFn is None:
         progFn = PROGFUNC(defaultProggressCb)
 
@@ -198,15 +198,15 @@ def createClip(origFiles, newFile, firstMs, lastMs, configDir,
 
     for i in range(numFiles):
         filename, offset = origFiles[i]
-        filenames[i] = filename.encode('utf-8')
+        filenames[i] = toCStr(filename)
         offsets[i] = offset
 
     for i in range(len(boxList)):
         ms, text = boxList[i]
-        boxes[i] = BoxOverlayInfo(ms, text)
+        boxes[i] = BoxOverlayInfo(ms, toCStr(text))
 
     res = _videolib.create_clip(len(origFiles), filenames, offsets, firstMs,
-            lastMs, newFile.encode('utf-8'), config, enableTimestamps,
+            lastMs, newFile, config, enableTimestamps,
             numBoxes, boxes, fmt, fps, logFn, progFn)
     if res == _kCreateClipError:
         return -1

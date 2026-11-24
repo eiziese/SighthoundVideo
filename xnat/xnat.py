@@ -41,6 +41,7 @@ from subprocess import Popen, PIPE
 from appCommon.CommonStrings import kXNATMarkerArg
 
 from vitaToolbox.ctypesUtils.LoadLibrary import LoadLibrary
+from vitaToolbox.ctypesUtils.CStr import makeCStrArray, toCStr
 
 ###############################################################################
 
@@ -76,10 +77,8 @@ def runXNAT(outp, *args):
     exitcode = -1
     try:
         cdll = ctypes.CDLL(sharedLibrary())
-        argv = (ctypes.c_char_p * (len(args) + 1))()
-        argv[:-1] = args
-        argv[-1] = None
-        exitcode = cdll.dylibMain(ctypes.c_char_p(outp), len(args), argv)
+        argv = makeCStrArray(args)
+        exitcode = cdll.dylibMain(ctypes.c_char_p(toCStr(outp)), len(args), argv)
     except:
         f = None
         try:

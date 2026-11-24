@@ -56,7 +56,7 @@ def fileCreationTime(path):
     @parm    path        Path to the file
     @return  createTime  Time of file creation in seconds since epoch
     """
-    if type(path) == str:
+    if isinstance(path, bytes):
         path = path.decode('utf-8')
 
     # The file must exist

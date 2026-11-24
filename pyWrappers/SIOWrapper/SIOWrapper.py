@@ -18,6 +18,7 @@ from ctypes import c_uint64, c_char_p, byref, c_float, Structure, c_bool
 from vitaToolbox.loggingUtils.LoggingUtils import kLogLevelError, kLogLevelInfo
 from vitaToolbox.loggingUtils.LoggingUtils import getStderrLogCB
 from vitaToolbox.ctypesUtils.LoadLibrary import LoadLibrary
+from vitaToolbox.ctypesUtils.CStr import c_utf8_p, fromCStr, LOGFUNC
 
 
 _libName = 'sv-sio-wrapper'
@@ -26,7 +27,6 @@ _lib = LoadLibrary(None,_libName)
 
 
 
-LOGFUNC = CFUNCTYPE(None, c_int, c_char_p)
 
 class Detections(Structure):
     pass
@@ -56,7 +56,7 @@ class SIOWrapper(object):
         #       and will have to be explicitly provided
         self._initialized = False
         self._lib = _lib
-        self._lib.sioInitialize.argtypes = [LOGFUNC, c_char_p, c_bool]
+        self._lib.sioInitialize.argtypes = [LOGFUNC, c_utf8_p, c_bool]
         self._lib.sioInitialize.restype = c_int
         self._lib.sioAddInput.argtypes = [c_char_p, c_int, c_int]
         self._lib.sioAddInput.restype = c_int
@@ -101,15 +101,15 @@ class SIOWrapper(object):
         while ptr:
             m += 1
             d = ptr.contents
-            detections.append({"type":d.category,
-                               "class":d.classification,
+            detections.append({"type":fromCStr(d.category),
+                               "class":fromCStr(d.classification),
                                "boundingBox": {
                                     "x":d.x,
                                     "y":d.y,
                                     "width":d.width,
                                     "height":d.height },
                               "score":d.score })
-            ptr = d.__next__
+            ptr = d.next
 
         self._lib.sioReleaseOutput(firstDetection)
         return id, { "objects":detections }

@@ -423,7 +423,7 @@ class RuleListPanel(BorderImagePanel):
         self._ruleSizer.Clear(False)
 
         names = list(self._controls.keys())
-        names.sort(cmp=lambda x,y: cmp(x.lower(), y.lower()))
+        names.sort(key=lambda x: x.lower())
 
         enabled = []
         disabled = []

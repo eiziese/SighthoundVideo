@@ -59,7 +59,7 @@ from collections import defaultdict
 
 import netifaces
 
-from vitaToolbox.strUtils.EnsureUnicode import ensureUtf8
+from vitaToolbox.strUtils.EnsureUnicode import ensureUtf8, ensureUtf8Bytes
 from vitaToolbox.loggingUtils.LoggingUtils import MsgPrefixLogger
 from vitaToolbox.networking.HttpClient import HttpClient
 from vitaToolbox.networking.XmlUtils import vitaParseXML
@@ -304,10 +304,10 @@ def _addSecurityHeader(doc, credentials, timeOffset):
 
     # Generate our nonce (a unique, one-time random number).
     try:
-        nonce = os.urandom(24).encode('base64')[:-1]
+        nonce = base64.b64encode(os.urandom(24))
     except:
-        nonce = "".join(chr(random.randint(0, 255)) for _ in range(24))
-        nonce = nonce.encode('base64')
+        nonce = bytes(random.randint(0, 255) for _ in range(24))
+        nonce = base64.b64encode(nonce)
 
     nonceDecoded = base64.b64decode(nonce)
 
@@ -316,9 +316,10 @@ def _addSecurityHeader(doc, credentials, timeOffset):
                             time.gmtime(time.time() + timeOffset))
 
     # Concatenate everything together for the digest.
-    concatPassword = nonceDecoded + created + credentials[1]
+    concatPassword = nonceDecoded + created.encode('utf-8') + \
+                     credentials[1].encode('utf-8')
 
-    passwordDigest = base64.b64encode(hashlib.sha1(concatPassword).digest())
+    passwordDigest = base64.b64encode(hashlib.sha1(concatPassword).digest()).decode('ascii')
 
     envelopeEl = doc.documentElement
     envelopeEl.setAttribute("xmlns:wsu", _kWsSecurityCreated)
@@ -350,7 +351,7 @@ def _addSecurityHeader(doc, credentials, timeOffset):
 
     nonceEl = doc.createElement("Nonce")
     nonceEl.setAttribute("EncodingType", _kTypeBase64Binary)
-    text = doc.createTextNode(nonce)
+    text = doc.createTextNode(nonce.decode('ascii'))
     nonceEl.appendChild(text)
     usernameTokenEl.appendChild(nonceEl)
 
@@ -959,7 +960,7 @@ def constructOnvifUrl(uuid, username=None, password=None, streamUri=None):
     # replace it with 9 (which should be unused).  We also put a "."
     # every 16 characters, to make it look pretty and keep any part
     # from being >63 characters...
-    encodedUuid = base64.b32encode(ensureUtf8(uuid))
+    encodedUuid = base64.b32encode(ensureUtf8Bytes(uuid)).decode('ascii')
     encodedUuid = encodedUuid.lower()
     encodedUuid = encodedUuid.replace('=', '9')
     encodedUuid = re.sub(r'(.{16})', r'\1.', encodedUuid).rstrip('.')
@@ -1160,18 +1161,18 @@ class OnvifDeviceState(object):
 
         if simpleCheck:
             return (
-                (cmp(self.scopes, formerState.scopes) != 0) or
+                (self.scopes != formerState.scopes) or
                 (sorted(self.announcedOnvifIpAddrs) != sorted(formerState.announcedOnvifIpAddrs)) or
                 (self.settings != formerState.settings)
             )
 
-        if ((cmp(self.scopes, formerState.scopes) != 0) or
-            (cmp(self.basicInfo, formerState.basicInfo) != 0) or
+        if ((self.scopes != formerState.scopes) or
+            (self.basicInfo != formerState.basicInfo) or
             (sorted(self.profiles) != sorted(formerState.profiles)) or
             (sorted(self.announcedOnvifIpAddrs) != sorted(formerState.announcedOnvifIpAddrs)) or
             (sorted(self.validOnvifIpAddrs) != sorted(formerState.validOnvifIpAddrs)) or
             (self.settings != formerState.settings) or
-            (cmp(self.streamUris, formerState.streamUris) != 0)):
+            (self.streamUris != formerState.streamUris)):
 
             return True
         return False

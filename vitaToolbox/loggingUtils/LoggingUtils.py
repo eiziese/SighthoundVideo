@@ -166,12 +166,14 @@ def setLogParams(lvlStr, maxSize, maxCount):
 
 ###########################################################
 def flushingStderrLogCB(lvl, s):
-    sys.stderr.write("%d: %s" % (lvl,s))
+    from vitaToolbox.ctypesUtils.CStr import fromCStr
+    sys.stderr.write("%d: %s" % (lvl,fromCStr(s)))
     sys.stderr.flush()
 
 ###########################################################
 def nonFlushingStderrLogCB(lvl, s):
-    sys.stderr.write("%d: %s" % (lvl,s))
+    from vitaToolbox.ctypesUtils.CStr import fromCStr
+    sys.stderr.write("%d: %s" % (lvl,fromCStr(s)))
 
 ###########################################################
 def getStderrLogCB():
@@ -365,8 +367,8 @@ class VitaLogger(logging.Logger):
 
         # Keep a pointer to a ctypes log function as a convenience to our
         # clients.
-        LOGFUNC = ctypes.CFUNCTYPE(None, ctypes.c_int, ctypes.c_char_p)
-        self._cLogFn = LOGFUNC(self.log)
+        from vitaToolbox.ctypesUtils.CStr import makeCLogFn
+        self._cLogFn = makeCLogFn(self.log)
 
 
     ###########################################################
@@ -405,7 +407,7 @@ class VitaLogger(logging.Logger):
         assert (self._diskHandler is None), \
                "Should turn off disk logging before setting log directory."
 
-        if type(logDirectory) == str:
+        if isinstance(logDirectory, bytes):
             logDirectory = logDirectory.decode('utf-8')
         self._logDirectory = logDirectory
 

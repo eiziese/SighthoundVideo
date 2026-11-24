@@ -15,6 +15,7 @@ import sys
 import os
 from ctypes import c_int, c_char_p, c_void_p, POINTER
 from vitaToolbox.ctypesUtils.LoadLibrary import LoadLibrary
+from vitaToolbox.ctypesUtils.CStr import c_utf8_p, fromCStr
 from vitaToolbox.loggingUtils.LoggingUtils import setLogParams
 
 # Common 3rd-party imports...
@@ -70,7 +71,7 @@ def SetVideoLibDataPath(dataPath=_dataDir):
     """
 
     if dataPath is not None:
-        _videoLib.videolib_set_path.argtypes = [c_int, c_char_p]
+        _videoLib.videolib_set_path.argtypes = [c_int, c_utf8_p]
         _videoLib.videolib_set_path(_kDataPath, dataPath)
 
 ##############################################################################
@@ -110,15 +111,15 @@ def GetVideolibModulesList():
     index = 0
     modules = _videoLib.get_module_names()
     while modules[index] != None:
-        print(modules[index])
-        reslist.append(modules[index])
+        print(fromCStr(modules[index]))
+        reslist.append(fromCStr(modules[index]))
         index = index+1
 
     return reslist
 
 ##############################################################################
 def SetVideoLibDebugConfig(dict):
-    _videoLib.set_module_trace_level.argtypes = [c_char_p, c_int]
+    _videoLib.set_module_trace_level.argtypes = [c_utf8_p, c_int]
     _videoLib.ffmpeg_log_pause.argtypes = []
     _videoLib.ffmpeg_log_resume.argtypes = []
 

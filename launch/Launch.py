@@ -52,6 +52,7 @@ from ctypes import c_wchar_p
 from configparser import ConfigParser
 
 from vitaToolbox.ctypesUtils.LoadLibrary import LoadLibrary
+from vitaToolbox.ctypesUtils.CStr import fromCStr
 
 
 ###############################################################################
@@ -278,7 +279,7 @@ class Launch(object):
         if not self._handle:
             return None
         build = _launchlib.launch_build(self._handle)
-        return copy.deepcopy(build)
+        return fromCStr(build)
 
 
     ###########################################################
@@ -473,8 +474,6 @@ def _activateMac(build, localDataDir):
     @param  localDataDir  Potential legacy local directory to move.
     @return               True if activation worked, False if it failed.
     """
-    if type(localDataDir) == str:
-        localDataDir = localDataDir.encode('utf-8')
     exeDir = os.path.dirname(sys.executable)
     shlaunchPath = os.path.join(exeDir, _kServiceExe)
     params = []

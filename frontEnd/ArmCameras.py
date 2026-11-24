@@ -92,7 +92,7 @@ def handleArmRequest(parent, backEndClient):
     """
     # Get info from back end...
     camLocations = sorted(backEndClient.getCameraLocations(),
-                          cmp=lambda a, b: cmp(a.lower(), b.lower()))
+                          key=lambda x: x.lower())
     armSettings = backEndClient.getArmSettings()
 
     dlg = _ArmDialog(parent, camLocations, armSettings)
@@ -145,7 +145,7 @@ def handleDisarmRequest(parent, backEndClient):
 
     # Get info from back end...
     camLocations = sorted(backEndClient.getCameraLocations(),
-                          cmp=lambda a, b: cmp(a.lower(), b.lower()))
+                          key=lambda x: x.lower())
 
     # Disarm turns off all cameras...
     for camLoc in camLocations:

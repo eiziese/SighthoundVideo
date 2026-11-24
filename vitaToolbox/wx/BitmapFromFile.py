@@ -68,7 +68,7 @@ def bitmapFromFile(f, platformBmps=True):
                           bitmap files.  If they exist, they will be used.
                           See the main class docstring.
     """
-    if type(f) == str:
+    if isinstance(f, bytes):
         f = f.decode('utf-8')
 
     if platformBmps and isinstance(f, str):

@@ -436,7 +436,7 @@ class FrontEndApp(wx.App):
                     self._logger.info("launching backend...")
                     openParams = getLaunchParameters()
                     openParams.extend(["--backEnd",
-                                       userLocalDataDir.encode('utf-8'),
+                                       userLocalDataDir,
                     # mark the backend progress via an argument which is not
                     # used directly but picked up through process enumeration
                     # where we examine the command lines ...
@@ -691,7 +691,7 @@ class FrontEndApp(wx.App):
                             prefs = BackEndPrefs(os.path.join(dataDir, kPrefsFile))
 
                             oldVideoDir = prefs.getPref('videoDir')
-                            if type(oldVideoDir) == str:
+                            if isinstance(oldVideoDir, bytes):
                                 oldVideoDir = oldVideoDir.decode('utf-8')
                             if oldVideoDir is not None:
                                 prefix = os.path.commonprefix([oldVideoDir, oldAppDir])
@@ -789,7 +789,7 @@ class FrontEndApp(wx.App):
         buildFilePath = os.path.join(lookInDir, _kBuildFile)
 
         try:
-            buildStr = file(buildFilePath).read().split()[-1].strip()
+            buildStr = open(buildFilePath).read().split()[-1].strip()
         except Exception:
             buildStr = "unknown"
         return _kBuildTemplateStr % (buildStr)

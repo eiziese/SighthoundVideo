@@ -994,7 +994,7 @@ class MonitorView(BaseMonitorView):
         self._previewSizer.Clear(False)
 
         # Sort the names so we display in alphabetical order
-        self._cameraLocations.sort(cmp=lambda x,y: cmp(x.lower(), y.lower()))
+        self._cameraLocations.sort(key=lambda x: x.lower())
 
         for cameraLocation in self._cameraLocations:
             if cameraLocation not in self._previewControls:

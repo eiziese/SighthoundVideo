@@ -1034,7 +1034,7 @@ class SearchView(BaseView):
             )
         ]
         cameraLocations = activeCameras + inactiveCameras
-        cameraLocations.sort(cmp=lambda x,y: cmp(x.lower(), y.lower()))
+        cameraLocations.sort(key=lambda x: x.lower())
 
         return cameraLocations
 

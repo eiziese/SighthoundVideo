@@ -1095,7 +1095,7 @@ class NetworkMessageServer(object):
             return None
 
         # Read the query from disk
-        queryFile = file(filePath, 'r')
+        queryFile = open(filePath, 'r')
         pickledQuery = queryFile.read()
         queryFile.close()
 
@@ -1360,7 +1360,7 @@ class NetworkMessageServer(object):
             return None
 
         # Write the rule to disk
-        ruleFile = file(filePath, 'r')
+        ruleFile = open(filePath, 'r')
         pickledRule = ruleFile.read()
         ruleFile.close()
 
@@ -1382,11 +1382,11 @@ class NetworkMessageServer(object):
             self._logger.error("Rule %s doesn't exist" % filePath)
             return
 
-        ruleFile = file(filePath, 'r')
+        ruleFile = open(filePath, 'r')
         rule = pickle.load(ruleFile)
         ruleFile.close()
 
-        ruleFile = file(filePath, 'w')
+        ruleFile = open(filePath, 'w')
         rule.setSchedule(schedule)
         pickle.dump(rule, ruleFile)
         ruleFile.close()
@@ -1410,11 +1410,11 @@ class NetworkMessageServer(object):
             self._logger.error("Rule %s doesn't exist" % filePath)
             return
 
-        ruleFile = file(filePath, 'r')
+        ruleFile = open(filePath, 'r')
         rule = pickle.load(ruleFile)
         ruleFile.close()
 
-        ruleFile = file(filePath, 'w')
+        ruleFile = open(filePath, 'w')
         rule.setEnabled(enable)
         pickle.dump(rule, ruleFile)
         ruleFile.close()
@@ -2233,7 +2233,7 @@ class NetworkMessageServer(object):
                 )
             ]
             names = activeCams+frozenCams+inactiveCams
-            names.sort(cmp=lambda x,y: cmp(x.lower(), y.lower()))
+            names.sort(key=lambda x: x.lower())
 
             # If we only have one camera location hide "Any camera".
             if len(names) != 1:
@@ -2736,7 +2736,7 @@ class NetworkMessageServer(object):
         """
         try:
             names = self._camMgr.getCameraLocations()
-            names.sort(cmp=lambda x,y: cmp(x.lower(), y.lower()))
+            names.sort(key=lambda x: x.lower())
             settings = []
             for name in names:
                 # This is legacy - we don't want to be sending these outside the network.

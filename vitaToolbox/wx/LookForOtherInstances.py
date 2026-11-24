@@ -63,7 +63,7 @@ def lookForOtherInstances(mainWindowName=None):
     if mainWindowName is None:
         mainWindowName = appName
 
-    if type(mainWindowName) == str:
+    if isinstance(mainWindowName, bytes):
         mainWindowName = mainWindowName.decode('utf-8')
 
     # Make an object to check for a single instance of apps.  We

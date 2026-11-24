@@ -364,7 +364,7 @@ class BackEndClient(object):
         """
         location = self._proxy.getStorageLocation()
 
-        if type(location) == str:
+        if isinstance(location, bytes):
             location = location.decode('utf-8')
 
         return location
@@ -378,7 +378,7 @@ class BackEndClient(object):
         """
         location = self._proxy.getVideoLocation()
 
-        if type(location) == str:
+        if isinstance(location, bytes):
             location = location.decode('utf-8')
 
         return location
