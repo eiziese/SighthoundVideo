@@ -252,6 +252,10 @@ class LineSegment(object):
 
 
     ###############################################################
+    # Python 3 makes a class that defines __eq__ unhashable unless it also
+    # defines __hash__.  Python 2 kept the default identity hash; keep that.
+    __hash__ = object.__hash__
+
     def __eq__(self, other):
         """Support testing for equality between line segments.
 

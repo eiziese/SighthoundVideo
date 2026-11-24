@@ -36,85 +36,34 @@
 
 """
 Usage:
-    ./run python frontEnd/setup-win.py py2exe
+    ./run python frontEnd/setup-Win.py
+
+Builds the Windows app with py2exe 0.13+ (Python 3).  py2exe 0.13 dropped the
+distutils "setup.py py2exe" command in favor of py2exe.freeze(); any command
+line arguments are ignored.
 """
 
-# As stated from <http://www.py2exe.org/index.cgi/PyOpenGL>,
-#   "As of PyOpenGL 3.0, add the following to any of your python files to
-#   get py2exe to work."
-# We need the couple of lines below for py2exe in Windows to make sure PyOpenGL
-# gets packaged correctly.  We might be able to remove it once we switch over
-# from py2exe to cx_Freeze...
-import sys
-if sys.platform == 'win32':
-    from ctypes import util
-    try:
-        from OpenGL.platform import win32
-    except AttributeError:
-        pass
-
-from glob import glob
-from distutils.core import setup
 import sys
 import os
+
+# PyOpenGL does a lot of delayed imports; importing the win32 platform module
+# up front makes sure py2exe's module finder sees it.
+if sys.platform == 'win32':
+    try:
+        from OpenGL.platform import win32  #PYCHECKER OK: unused import
+    except (AttributeError, ImportError):
+        pass
 
 from appCommon.CommonStrings import kAppName, kOemName, kCopyrightYear
 from appCommon.CommonStrings import kVersionString, kExeName
 
 
-class Target:
-    def __init__(self, **kw):
-        self.__dict__.update(kw)
-        # for the versioninfo resources
-        self.version = kVersionString
-        self.company_name = kOemName
-        self.copyright = kCopyrightYear
-        self.name = kAppName
-
-ARCH = os.getenv("SVARCH")
-MS_VC90_CRT = "Microsoft.VC90.CRT"
-
-cwd = os.path.abspath(os.path.curdir)
-
-# Get the paths to the MSVC CRT dll's folders.
-# They should be in the current working directory.
-msvc90Dir = os.path.join(cwd, MS_VC90_CRT+"."+ARCH)
-print(("msvc90Dir=%s" % msvc90Dir))
-
-# Add those locations to the path so that py2exe can find them during packaging.
-sys.path.extend([msvc90Dir,])
-
-# Prepare to tell py2app what DLL's to collect from those directories.
-DATA_FILES = [
-    (MS_VC90_CRT, glob(os.path.join(msvc90Dir,"*.*"))),
-]
-
-
 ################################################################
-# The manifest will be inserted as resource into the exe.  This
-# gives the controls the Windows XP appearance when run on XP.
-#
-# Another option would be to store it in a file named
-# <exename>.exe.manifest, and copy it with the data_files option into
-# the dist-dir.
-#
-comctl_template= '''
-<dependency>
-    <dependentAssembly>
-        <assemblyIdentity
-            type="win32"
-            name="Microsoft.Windows.Common-Controls"
-            version="6.0.0.0"
-            processorArchitecture="x86"
-            publicKeyToken="6595b64144ccf1df"
-            language="*"
-        />
-    </dependentAssembly>
-</dependency>
-'''
-
-manifest_template = '''
-<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+# The manifest will be inserted as resource into the exe.  It asks for
+# version 6 of the common controls (so wx gets themed controls) and declares
+# the app DPI aware.  Python 3 links against the Universal CRT, so the old
+# Microsoft.VC90.CRT side-by-side assembly is no longer referenced.
+manifest_template = '''<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <assembly xmlns="urn:schemas-microsoft-com:asm.v1" manifestVersion="1.0">
 <assemblyIdentity
     version="5.0.0.0"
@@ -123,20 +72,27 @@ manifest_template = '''
     type="win32"
 />
 <description>%(prog)s Program</description>
-%(comctlasm)s
 <dependency>
     <dependentAssembly>
         <assemblyIdentity
             type="win32"
-            name="Microsoft.VC90.CRT"
-            version="9.0.21022.8"
-            processorArchitecture="%(arch)s"
-            publicKeyToken="1fc8b3b9a1e18e3b"
+            name="Microsoft.Windows.Common-Controls"
+            version="6.0.0.0"
+            processorArchitecture="*"
+            publicKeyToken="6595b64144ccf1df"
+            language="*"
         />
     </dependentAssembly>
-  </dependency>
+</dependency>
+<application xmlns="urn:schemas-microsoft-com:asm.v3">
+    <windowsSettings>
+        <dpiAware xmlns="http://schemas.microsoft.com/SMI/2005/WindowsSettings">true</dpiAware>
+    </windowsSettings>
+</application>
 </assembly>
 '''
+
+RT_MANIFEST = 24
 
 
 ################################################################
@@ -147,11 +103,8 @@ excludes = [
     # the VitaKit configuration...
     "matplotlib",
     "Gnuplot",
-    "Tkconstants",
-    "Tkinter",
+    "tkinter",
     "tcl",
-    "macpath",
-    "macurl2path",
     "xml.sax",
     "cv2",
 
@@ -227,96 +180,6 @@ dllexcludes = [
 
 ] + generateExcludeList(["1-1-0", "1-1-1", "1-2-1", "1-1-2", "1-2-0", "2-1-0"])
 
-ignores  = [
-    # Specifically exclude these--we don't want them shipping with the built
-    # application...
-    "IqtPipelines",
-    "DevelopmentPipelines",
-
-    # Ignore these two.  Stupid email module and capitalization...  Note that
-    # we explicitly include the lowercase versions of these where used in
-    # the python code.
-    "email.Generator",
-    "email.Iterators",
-
-    # I'm not sure why all the rest of these errors come up, but it seems worth
-    # it to ignore them since they don't seem to hurt, and it's important
-    # to know about any other errors that might come up...
-    'win32com.shell',
-    'multiprocessing._mmap25',
-    'mx',
-
-    'Carbon',
-
-    'IPython.Shell',
-
-    'nose',
-    'nose.plugins',
-    'nose.plugins.base',
-    'nose.plugins.builtin',
-    'nose.plugins.errorclass',
-    'nose.tools',
-    'nose.util',
-
-    'Pyrex.Compiler.Main',
-
-    '__svn_version__',
-
-    '_curses',
-    '_imaging_gif',
-    '_imagingagg',
-
-    'core.abs',
-    'core.max',
-    'core.min',
-    'core.round',
-
-    'dbgp.client',
-
-    'enthought.pyface.action.action_item',
-    'enthought.pyface.api',
-    'enthought.pyface.dock.dock_sizer',
-    'enthought.pyface.dock.dock_window',
-    'enthought.pyface.image_button',
-    'enthought.traits',
-    'enthought.traits.api',
-    'enthought.traits.ui.api',
-    'enthought.traits.ui.menu',
-    'enthought.traits.ui.wx.basic_editor_factory',
-
-    'email.Utils',
-    'email.base64MIME',
-
-    'fcompiler.FCompiler',
-    'fcompiler.show_fcompilers',
-
-    'lib.add_newdoc',
-
-    'matplotlib.backend_bases',
-    'matplotlib.backends.backend_agg',
-    'matplotlib.backends.backend_wx',
-    'matplotlib.backends.backend_wxagg',
-    'matplotlib.figure',
-
-    'numscons',
-    'numscons.core.utils',
-
-    'pylab',
-
-    'setuptools',
-    'setuptools.command',
-    'setuptools.command.bdist_rpm',
-    'setuptools.command.develop',
-    'setuptools.command.egg_info',
-    'setuptools.command.install',
-    'setuptools.command.sdist',
-
-    'testing.Tester',
-
-    'Numeric',
-    'numarray',
-]
-
 includes  = [
     # PyOpenGL is completely missed because they do a lot of delayed imports
     # in their modules, so we specifically include them here...
@@ -347,56 +210,85 @@ includes  = [
     #"sets",
 ]
 
-options = {
-    "py2exe": {
-        "compressed": 1,
-        "optimize": 1,
-        "excludes": excludes,
-        "ignores": ignores,
-        "includes": includes,
-        "dll_excludes": dllexcludes,
-        "dist_dir": "..\\..\\..\\app-out\\frontEnd-Win",
-    }
-}
-
-RT_MANIFEST = 24
 
 
 ################################################################
-if __name__ == '__main__':
+def _splitWildcardIncludes(names):
+    """py2exe 0.13+ doesn't understand "pkg.*" includes.  Turn each of those
+    into a package to include (py2exe's 'packages' option, which pulls in the
+    package's direct submodules), or a plain include if it's just a module.
+
+    @param  names     Module names, some ending in ".*".
+    @return includes  Plain module names.
+    @return packages  Package names.
+    """
+    import importlib.util
+    plain, packages = [], []
+    for name in names:
+        if not name.endswith(".*"):
+            plain.append(name)
+            continue
+        base = name[:-2]
+        spec = importlib.util.find_spec(base)
+        if spec is not None and spec.submodule_search_locations is not None:
+            packages.append(base)
+        else:
+            plain.append(base)
+    return plain, packages
+
+
+################################################################
+def _versionTuple(versionString):
+    """Turn something like "7.0.7702" into the 4-part "7.0.7702.0" that
+    Windows version resources want.
+    """
+    parts = [p for p in versionString.replace('-', '.').split('.') if p.isdigit()]
+    parts = (parts + ['0', '0', '0', '0'])[:4]
+    return '.'.join(parts)
+
+
+################################################################
+def main():
     import py2exe
 
-    # If run without args, build executables, in quiet mode.
-    if len(sys.argv) == 1:
-        sys.argv.append("py2exe")
-        sys.argv.append("-q")
+    plainIncludes, packages = _splitWildcardIncludes(includes)
 
-    comCtl=""
-    try:
-        svarch = os.getenv("SVARCH")
-        if svarch == "x86_64":
-            processorArchitecture = "amd64"
-        elif svarch == "i386":
-            processorArchitecture = "x86"
-            comCtl=comctl_template
-        else:
-            processorArchitecture = "amd64"
-    except:
-        processorArchitecture = "amd64"
+    svarch = os.getenv("SVARCH")
+    processorArchitecture = "x86" if svarch == "i386" else "amd64"
+
+    py2exe.freeze(
+        windows=[{
+            "script": "FrontEndLaunchpad.py",
+            "dest_base": kExeName,
+            "icon_resources": [(0, "icons/SmartVideoApp.ico")],
+            "other_resources": [(RT_MANIFEST, 1,
+                manifest_template % dict(prog=kExeName,
+                                         arch=processorArchitecture))],
+        }],
+        options={
+            "compressed": 1,
+            "optimize": 1,
+            # Keep everything as separate files next to the exe; our native
+            # libraries are loaded with ctypes from that folder.
+            "bundle_files": 3,
+            "excludes": excludes,
+            "includes": plainIncludes,
+            "packages": packages,
+            "dll_excludes": dllexcludes,
+            # Relative to the obfuscation dir the Makefile runs us from;
+            # SV_PY2EXE_DIST_DIR overrides it (handy for test builds).
+            "dist_dir": os.getenv("SV_PY2EXE_DIST_DIR",
+                os.path.join("..", "..", "..", "app-out", "frontEnd-Win")),
+        },
+        version_info={
+            "version": _versionTuple(kVersionString),
+            "description": kAppName,
+            "company_name": kOemName,
+            "copyright": kCopyrightYear,
+            "product_name": kAppName,
+        },
+    )
 
 
-    myApp = Target(
-        # used for the versioninfo resource
-        description = kAppName,
-
-        # what to build
-        script = "FrontEndLaunchpad.py",
-        other_resources = [(RT_MANIFEST, 1, manifest_template % dict(prog=kExeName, arch=processorArchitecture, comctlasm=comCtl))],
-        icon_resources = [(0, "icons/SmartVideoApp.ico")],
-        dest_base = kExeName)
-
-    setup(
-        data_files = DATA_FILES,
-        options = options,
-        windows = [myApp],
-        )
+if __name__ == '__main__':
+    main()

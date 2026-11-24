@@ -55,7 +55,9 @@ if [ -z $TMPDIR ]; then
 fi
 
 # Extract the source
-for value in libs tools
+# Only the native libraries come from a bundle now.  tools.tgz holds the old
+# Python 2.7 runtime and is no longer used.
+for value in libs
 do
   rm -rf $TMPDIR/$value
   mkdir -p $TMPDIR/$value
@@ -65,34 +67,45 @@ done
 
 
 # Tell the build where Python is
-export SVPYTHONROOT=$TMPDIR/tools/svpython/
-
+# Build with a regular Python 3.11 install in a virtual environment, with the
+# packages from requirements.txt.  Set SV_PYTHON to pick the interpreter;
+# otherwise we look for the Windows "py" launcher, then python3.11, python3.
+if [ -z "$SV_PYTHON" ]; then
+  if command -v py >/dev/null 2>&1; then
+    SV_PYTHON="py -3.11"
+  elif command -v python3.11 >/dev/null 2>&1; then
+    SV_PYTHON=python3.11
+  else
+    SV_PYTHON=python3
+  fi
+fi
+export SVPYTHONROOT=$TMPDIR/venv
+rm -rf $SVPYTHONROOT
+$SV_PYTHON -m venv $SVPYTHONROOT
+if [ $? -ne 0 ]; then
+  echo "Failed to create a Python virtual environment with '$SV_PYTHON'"
+  exit -1
+fi
 
 if [ `uname` = "Darwin" ]; then
-	# Make sure the python package can run
-	xattr -d com.apple.quarantine $SVPYTHONROOT/Python.framework
 	chmod +x $SCRIPT_DIR/scripts/*
 	# Setup minimum OS version
 	export MACOSX_DEPLOYMENT_TARGET="10.11"
-	# Help OpenGL Python package set up the paths (proprietary patch to PyOpenGL uses this on Mac only)
-	export SV_BUILDING_PACKAGE=1
-	# Mac Python is finicky, and needs to be in a known location to properly run
-	TMPPYTHON="/tmp/Library/Frameworks"
-	rm -rf $TMPPYTHON
-	mkdir -p $TMPPYTHON
-	ln -s $SVPYTHONROOT/Python.framework $TMPPYTHON/Python.framework
-	export SVPYTHONROOT=$TMPPYTHON/Python.framework/Versions/2.7
-	# Update Python path
-	export PYTHONPATH=$SVPYTHONROOT/lib/python2.7/site-packages
 	# Update PATH
 	export PATH=$SVPYTHONROOT/bin:$PATH
 	# Skip notarization by default; look at ./scripts/notarizeMacosApp.sh to understand how to set it up
 	export SV_SKIP_NOTARIZATION=1
 else
-	# Update Python path
-	export PYTHONPATH=$SVPYTHONROOT/Lib/site-packages
 	# Update PATH
-	export PATH=$SVPYTHONROOT:$PATH
+	export PATH=$SVPYTHONROOT/Scripts:$PATH
+fi
+unset PYTHONPATH
+
+python -m pip install --upgrade pip
+python -m pip install -r $SCRIPT_DIR/requirements.txt
+if [ $? -ne 0 ]; then
+  echo "Failed to install Python packages from requirements.txt"
+  exit -1
 fi
 
 # Tell the build where all the binary dependencies are

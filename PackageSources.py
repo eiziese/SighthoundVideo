@@ -163,7 +163,10 @@ else:
 if 'SVINSTALLDIR' in os.environ and 'SV3RDPARTYDIR' in os.environ:
     _localCppInstall =  os.path.abspath(os.environ['SVINSTALLDIR'])
     _externalInstallDir =  os.path.abspath(os.environ['SV3RDPARTYDIR'])
-    _externalPythonDir =  os.path.join(_externalInstallDir, "lib", "python2.7", "site-packages")
+    # Python wrappers for the native libs.  These used to come from
+    # lib/python2.7/site-packages inside libs.tgz; the Python 3 versions live
+    # in this repo.
+    _externalPythonDir =  os.path.abspath("pyWrappers")
 else:
     raise RuntimeError(
         "'SVINSTALLDIR' or 'SV3RDPARTYDIR' environment variable is not set! "
@@ -274,7 +277,8 @@ def main(settingsName, buildDir='build'):
     for targetPath in topLevelScripts:
         sys.stdout.write("  %-65s " % (targetPath + "..."))
         sys.stdout.flush()
-        dependencies += _findDependencies(targetPath, wholeDirs,
+        dependencies += _findDependencies(targetPath,
+                                          wholeDirs + ["pyWrappers"],
                                           obfuscatedResultsDir)
         sys.stdout.write("done!\n")
         sys.stdout.flush()

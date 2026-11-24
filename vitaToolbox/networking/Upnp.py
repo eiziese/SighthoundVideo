@@ -454,7 +454,8 @@ class ControlPointManager(object):
                 #print "Requesting on %s" % (str(requestSock.getsockname()))
                 try:
                     requestSock.sendto(
-                        _kSearchRequest % {'searchTarget': kSearchTargetAll},
+                        (_kSearchRequest % {'searchTarget': kSearchTargetAll}
+                         ).encode('utf-8'),
                         (_kMulticastIp, _kMulticastPort)
                     )
 
@@ -507,7 +508,8 @@ class ControlPointManager(object):
             #                                  searchFor)
             try:
                 requestSock.sendto(
-                    _kSearchRequest % {'searchTarget': searchFor},
+                    (_kSearchRequest % {'searchTarget': searchFor}
+                     ).encode('utf-8'),
                     (_kMulticastIp, _kMulticastPort)
                 )
             except socket.error:
@@ -612,6 +614,10 @@ class ControlPointManager(object):
             responseStr, (fromIpAddr, _) = \
                 sock.recvfrom(_kMaxUdpPacketSize)
 
+            # HTTP headers are latin-1 by definition; decoding that way can't
+            # fail and keeps any odd bytes intact.
+            responseStr = responseStr.decode('latin-1')
+
             # Get out status line and bail right away if it's not
             # something we care about...
             startLine, responseStr = responseStr.split('\r\n', 1)
@@ -620,7 +626,7 @@ class ControlPointManager(object):
 
             # Use httplib.HTTPMessage to parse the headers.  This
             # returns a dict-like object.
-            httpMessage = http.client.HTTPMessage(io.StringIO(responseStr), 0)
+            httpMessage = SsdpHeaders(responseStr)
 
             # Adjust for bugs, and look for messages to drop right away...
             shouldDrop = self._adjustHttpMessageForBugs(httpMessage, fromIpAddr)
@@ -1489,7 +1495,7 @@ class UpnpDevice(object):
         self._sentRequest = False
 
         # We always read into a buffer.
-        self._buffer = ""
+        self._buffer = b""
 
         # Increase our number of failure.  Should be init to -1 in __init__
         # so this starts at 0.
@@ -1693,8 +1699,9 @@ class UpnpDevice(object):
                 if splitLoc.query: descPath += "?" + splitLoc.query
                 if splitLoc.fragment: descPath += "#" + splitLoc.fragment
                 try:
-                    self._sock.sendall(_kDescriptionRequest %
-                                   {'path': descPath,'netloc': splitLoc.netloc})
+                    self._sock.sendall((_kDescriptionRequest %
+                                   {'path': descPath,'netloc': splitLoc.netloc}
+                                   ).encode('utf-8'))
                     self._sentRequest = True
                 except socket.error:
                     # Happens while Axis 1031 is coming up...
@@ -1984,6 +1991,49 @@ def realizeUpnpUrl(deviceDict, url):
 
 
 ##############################################################################
+class SsdpHeaders(dict):
+    """The headers of an SSDP (HTTP-over-UDP) message.
+
+    Python 2's httplib.HTTPMessage (mimetools.Message) lowercased header
+    names, raised KeyError for missing headers and replaced a header on
+    assignment.  Python 3's http.client.HTTPMessage does none of those (it
+    returns None for missing headers and appends on assignment), and the code
+    here relies on that behavior, so this small dict keeps it.
+    """
+    ###########################################################
+    def __init__(self, text=''):
+        """SsdpHeaders constructor.
+
+        @param  text  The header lines (without the start line).
+        """
+        super(SsdpHeaders, self).__init__()
+        for line in text.splitlines():
+            if not line.strip():
+                break
+            if ':' in line:
+                name, value = line.split(':', 1)
+                self[name] = value.strip()
+
+    def __getitem__(self, name):
+        return dict.__getitem__(self, name.lower())
+
+    def __setitem__(self, name, value):
+        dict.__setitem__(self, name.lower(), value)
+
+    def __delitem__(self, name):
+        dict.__delitem__(self, name.lower())
+
+    def __contains__(self, name):
+        return dict.__contains__(self, name.lower())
+
+    def get(self, name, default=None):
+        return dict.get(self, name.lower(), default)
+
+    def __str__(self):
+        return ''.join("%s: %s\r\n" % kv for kv in self.items())
+
+
+##############################################################################
 class _StringSock(object):
     """A fake socket-like object that points to a string.
 
@@ -2001,7 +2051,7 @@ class _StringSock(object):
 
     ###########################################################
     """NO_OBS makefile"""
-    def makefile(self, mode, bufsize):
+    def makefile(self, mode, bufsize=None):
         """Make a file out of our string.
 
         @param  mode     Ignored.
@@ -2009,7 +2059,7 @@ class _StringSock(object):
         """
         _ = mode
         _ = bufsize
-        return io.StringIO(self._allData)
+        return io.BytesIO(self._allData)
 
 
 

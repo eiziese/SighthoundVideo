@@ -177,7 +177,7 @@ def sendSimpleEmail(message, fromAddr, toAddrs, subject, #PYCHECKER OK: Too many
         msg.attach(MIMEText(message))
     for (partName, img) in imageParts:
         partName = ensureUtf8(partName)
-        f = io.StringIO()
+        f = io.BytesIO()
         img.save(f, 'JPEG')
         mimeImg = MIMEImage(f.getvalue())
         mimeImg.add_header('Content-Disposition', imgDisposition,

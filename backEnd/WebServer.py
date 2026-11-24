@@ -481,11 +481,11 @@ def _createKeyPairAndCertificate(basePath, contact, name, logger):
             sinf = subprocess.STARTUPINFO()
             sinf.dwFlags |= subprocess.STARTF_USESHOWWINDOW
             proc = subprocess.Popen(cmd,
-                stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                stdout=subprocess.PIPE, stderr=subprocess.STDOUT, universal_newlines=True,
                 startupinfo=sinf, env=env3)
         else:
             proc = subprocess.Popen(cmd,
-                stdout=subprocess.PIPE, stderr=subprocess.STDOUT, env=env2)
+                stdout=subprocess.PIPE, stderr=subprocess.STDOUT, universal_newlines=True, env=env2)
         for ln in proc.stdout:
             logger.info(">>> " + ln.rstrip())
         return proc.wait()
@@ -1016,7 +1016,7 @@ class WebServer(object):
                     sinf = subprocess.STARTUPINFO() # hide the console window(s)
                     sinf.dwFlags |= subprocess.STARTF_USESHOWWINDOW
                     proc = subprocess.Popen(cmd,
-                        stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                        stdout=subprocess.PIPE, stderr=subprocess.STDOUT, universal_newlines=True,
                         cwd=None, startupinfo=sinf)
                     waitForExit = signal is not None
                 else:
@@ -1026,7 +1026,7 @@ class WebServer(object):
                     env2 = os.environ.copy()
                     env2[_kOpenSSLConfEnvVar] = ""
                     proc = subprocess.Popen(cmd,
-                        stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                        stdout=subprocess.PIPE, stderr=subprocess.STDOUT, universal_newlines=True,
                         cwd=None, env=env2)
                     waitForExit = True
                     # NOTE: this block someday can go away if we decide never

@@ -406,9 +406,10 @@ class FtpSetupDialog(wx.Dialog):
             wantContinue, _ = progressDlg.Update(stage, msg.capitalize())
             if not wantContinue:
                 return
-            fileToSend = io.StringIO(_kTestFtpFileContents % {
+            # ftplib's storlines() wants a binary file under Python 3.
+            fileToSend = io.BytesIO((_kTestFtpFileContents % {
                                              'timeNow': time.asctime(),
-                                           })
+                                           }).encode('utf-8'))
             ftpObj.storlines('STOR %s' % _kTestFtpFileName, fileToSend)
 
             stage, msg = _kDone

@@ -235,11 +235,11 @@ class XNAT:
                 sinf = subprocess.STARTUPINFO()
                 sinf.dwFlags |= subprocess.STARTF_USESHOWWINDOW
                 proc = subprocess.Popen(cmd,
-                    stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                    stdout=subprocess.PIPE, stderr=subprocess.STDOUT, universal_newlines=True,
                     startupinfo=sinf)
             else:
                 proc = subprocess.Popen(cmd,
-                    stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+                    stdout=subprocess.PIPE, stderr=subprocess.STDOUT, universal_newlines=True)
             end = time.time() + timeout
             while True:
                 if end < time.time():
