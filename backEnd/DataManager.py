@@ -2491,7 +2491,7 @@ class DataManager(object):
                     size = (10000, size[1])
                 elif size[1] == 0:
                     size = (size[0], 10000)
-                img.thumbnail(size, Image.ANTIALIAS)
+                img.thumbnail(size, Image.LANCZOS)
 
                 if objList is not None:
                     self._markThumb(camLoc, img, fileMs, objList)

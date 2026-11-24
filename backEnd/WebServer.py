@@ -37,7 +37,8 @@
 #*****************************************************************************
 
 import sys, os, socket, time, subprocess, shutil, hashlib, base64, http.client, re
-import traceback, random, pickle, webstuff, MessageIds, uuid
+import traceback, random, pickle, uuid
+from . import webstuff, MessageIds
 import ctypes
 from vitaToolbox.ctypesUtils.CStr import makeCStrArray
 import urllib.request, urllib.parse, urllib.error

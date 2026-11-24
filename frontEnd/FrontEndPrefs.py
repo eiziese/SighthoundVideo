@@ -49,7 +49,7 @@ import wx
 
 # Local imports...
 from appCommon.CommonStrings import kAppName
-from .frontEnd.FrontEndUtils import getUserLocalDataDir
+from frontEnd.FrontEndUtils import getUserLocalDataDir
 
 # These are stored in our app data directory...
 _kPrefsFileFmt = "Gui Prefs%s.pkl"

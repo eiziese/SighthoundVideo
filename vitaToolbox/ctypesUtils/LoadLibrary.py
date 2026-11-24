@@ -59,6 +59,20 @@ libFolder = {
 }
 
 ################################################################################
+def _findOnPath(fileName):
+    """Return the full path of fileName in the first PATH folder holding it.
+
+    @param  fileName  A bare file name.
+    @return path      Its full path, or fileName unchanged if not found.
+    """
+    for folder in os.environ.get('PATH', '').split(os.pathsep):
+        if folder:
+            candidate = os.path.join(folder, fileName)
+            if os.path.isfile(candidate):
+                return os.path.abspath(candidate)
+    return fileName
+
+
 def _LoadLibrary(pathParam, libName):
     # If we are bundled, treat the path that was passed as relative to executable
     if hasattr(sys, 'frozen'):
@@ -79,6 +93,12 @@ def _LoadLibrary(pathParam, libName):
       libPath = os.path.join(path, libNameWithExt)
     else:
       libPath = libName + libExtension[sys.platform]
+      if sys.platform == 'win32':
+          # Python 3.8+ no longer searches PATH when ctypes loads a DLL by
+          # bare name (and only searches the loaded DLL's own folder for its
+          # dependencies when given a full path).  Running from source we rely
+          # on PATH (see setupEnvironment), so look the DLL up there ourselves.
+          libPath = _findOnPath(libPath)
 
 
     # Load and return the library.

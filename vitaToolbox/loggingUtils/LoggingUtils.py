@@ -249,9 +249,9 @@ def formatExceptionConcisely(exc_info):
     ...    fn1()
     >>> try:
     ...   fn2()
-    ... except Exception, e:
-    ...   print formatExceptionConcisely(sys.exc_info())
-    <type 'exceptions.Exception'>: Bogus - <doctest __main__.formatExceptionConcisely[2]>(2); <doctest __main__.formatExceptionConcisely[1]>(2); <doctest __main__.formatExceptionConcisely[0]>(2)
+    ... except Exception as e:
+    ...   print(formatExceptionConcisely(sys.exc_info()))
+    <class 'Exception'>: Bogus - <doctest __main__.formatExceptionConcisely[2]>(2); <doctest __main__.formatExceptionConcisely[1]>(2); <doctest __main__.formatExceptionConcisely[0]>(2)
 
     @param  exc_info  Info from sys.exc_info()
     @return s         String representation of the exception.
@@ -276,7 +276,7 @@ def formatStackConcisely():
     >>> def fn1():
     ...   tbStr = formatStackConcisely()
     ...   loc = tbStr.find('<doctest')
-    ...   print tbStr[loc:]
+    ...   print(tbStr[loc:])
     >>> def fn2():
     ...   fn1()
     >>> fn2()
@@ -850,3 +850,4 @@ if __name__ == '__main__':
         _runTests()
     else:
         print("Try calling with 'test' as the argument.")
+

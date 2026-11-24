@@ -54,7 +54,7 @@ from .QueryConstructionView import checkQueryName
 from .QueryConstructionView import QueryConstructionView
 from .constructionComponents.ResponseConfigPanel import checkResponses
 from .constructionComponents.ResponseConfigPanel import hasResponses
-from .frontEnd.FrontEndUtils import getUserLocalDataDir
+from frontEnd.FrontEndUtils import getUserLocalDataDir
 
 # Constants...
 _kDialogTitle = "Rule Editor"

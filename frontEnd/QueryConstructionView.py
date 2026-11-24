@@ -64,8 +64,8 @@ from vitaToolbox.sysUtils.TimeUtils import formatTime
 from appCommon.CommonStrings import kAnyCameraStr
 from appCommon.CommonStrings import kImportSuffix
 from backEnd.SavedQueryDataModel import SavedQueryDataModel
-from .frontEnd.CameraSetupWizard import kMaxCameraNameLen
-from .frontEnd.VideoWindow import VideoWindow
+from frontEnd.CameraSetupWizard import kMaxCameraNameLen
+from frontEnd.VideoWindow import VideoWindow
 
 from .constructionComponents.ConstructionBlock import drawConstructionBlock
 
@@ -644,7 +644,7 @@ class QueryConstructionView(wx.Panel):
             maxsize = (_kVideoWidth, _kVideoHeight)
             ratio = min(maxsize[0]/float(oldsize[0]), maxsize[1]/float(oldsize[1]))
             newsize = (int(oldsize[0]*ratio), int(oldsize[1]*ratio))
-            image = image.resize(newsize, Image.ANTIALIAS)
+            image = image.resize(newsize, Image.LANCZOS)
         return image, ms
 
 

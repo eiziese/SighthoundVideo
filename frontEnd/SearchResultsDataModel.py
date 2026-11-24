@@ -1801,35 +1801,35 @@ def _findPlaceInRangeList(rangeList, x):
     speed.
 
     # Basic positive tests..
-    >>> print _findPlaceInRangeList([(1000, 2000), (2100, 2400)], 1000)
+    >>> print(_findPlaceInRangeList([(1000, 2000), (2100, 2400)], 1000))
     0
-    >>> print _findPlaceInRangeList([(1000, 2000), (2100, 2400)], 1100)
+    >>> print(_findPlaceInRangeList([(1000, 2000), (2100, 2400)], 1100))
     0
-    >>> print _findPlaceInRangeList([(1000, 2000), (2100, 2400)], 2000)
+    >>> print(_findPlaceInRangeList([(1000, 2000), (2100, 2400)], 2000))
     0
-    >>> print _findPlaceInRangeList([(1000, 2000), (2100, 2400)], 2100)
+    >>> print(_findPlaceInRangeList([(1000, 2000), (2100, 2400)], 2100))
     1
-    >>> print _findPlaceInRangeList([(1000, 2000), (2100, 2400)], 2400)
+    >>> print(_findPlaceInRangeList([(1000, 2000), (2100, 2400)], 2400))
     1
 
     # Basic negative tests...
-    >>> print _findPlaceInRangeList([(1000, 2000), (2100, 2400)], 999)
+    >>> print(_findPlaceInRangeList([(1000, 2000), (2100, 2400)], 999))
     -0.5
-    >>> print _findPlaceInRangeList([(1000, 2000), (2100, 2400)], 2001)
+    >>> print(_findPlaceInRangeList([(1000, 2000), (2100, 2400)], 2001))
     0.5
-    >>> print _findPlaceInRangeList([(1000, 2000), (2100, 2400)], 2050)
+    >>> print(_findPlaceInRangeList([(1000, 2000), (2100, 2400)], 2050))
     0.5
-    >>> print _findPlaceInRangeList([(1000, 2000), (2100, 2400)], 2500)
+    >>> print(_findPlaceInRangeList([(1000, 2000), (2100, 2400)], 2500))
     1.5
 
     # Stress test a bit...
-    >>> [_findPlaceInRangeList([(1,2), (4,5), (7,8), (10,11)], i) for i in xrange(13)]
+    >>> [_findPlaceInRangeList([(1,2), (4,5), (7,8), (10,11)], i) for i in range(13)]
     [-0.5, 0, 0, 0.5, 1, 1, 1.5, 2, 2, 2.5, 3, 3, 3.5]
-    >>> [_findPlaceInRangeList([(1,2), (4,5), (7,8)], i) for i in xrange(10)]
+    >>> [_findPlaceInRangeList([(1,2), (4,5), (7,8)], i) for i in range(10)]
     [-0.5, 0, 0, 0.5, 1, 1, 1.5, 2, 2, 2.5]
 
     # Special case of empty list: returns 0.5
-    >>> print _findPlaceInRangeList([], 100)
+    >>> print(_findPlaceInRangeList([], 100))
     0.5
 
     @param  x  The number to look for in the range list.
@@ -1870,3 +1870,4 @@ if __name__ == '__main__':
         test_main()
     else:
         print("Try calling with 'test' as the argument.")
+

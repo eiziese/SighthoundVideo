@@ -144,7 +144,8 @@ class ObjectDetectorClient(threading.Thread):
 
     #---------------------------------------------------------------------------
     def _getTextOrigin(self, image, draw, box, text, lineNo, lineCount):
-        txtW, txtH = draw.textsize(text)
+        # ImageDraw.textsize() was removed in Pillow 10.
+        _, _, txtW, txtH = draw.textbbox((0, 0), text)
         txtH += 1 #include spacing
         if box.br().y-box.tl().y > lineCount*txtH:
             y = box.tl().y + (lineNo-1)*txtH + 1

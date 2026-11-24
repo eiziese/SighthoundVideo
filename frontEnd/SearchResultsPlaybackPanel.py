@@ -74,11 +74,11 @@ from .FrontEndPrefs import setFrontEndPref
 from .SubmitClipDialog import SubmitClipConsentDialog, SubmitClipDetailsDialog
 from .LicensingHelpers import canImport
 from .SearchResultsTimelineControl import SearchResultsTimelineControl
-from .frontEnd.ExportClipsDialog import ExportSingleClipDialog
-from .frontEnd.ExportClipsDialog import ExportMultipleClipsDialog
-from .frontEnd.ExportClipsDialog import ExportTimeRangeDialog, kUseFpsLimit, kUseSizeLimit
-from .frontEnd.ExportClipsProgDialog import ExportClipsProgDialog, ExportProgressDialog
-from .frontEnd.FrontEndUtils import getUserLocalDataDir
+from frontEnd.ExportClipsDialog import ExportSingleClipDialog
+from frontEnd.ExportClipsDialog import ExportMultipleClipsDialog
+from frontEnd.ExportClipsDialog import ExportTimeRangeDialog, kUseFpsLimit, kUseSizeLimit
+from frontEnd.ExportClipsProgDialog import ExportClipsProgDialog, ExportProgressDialog
+from frontEnd.FrontEndUtils import getUserLocalDataDir
 from appCommon.ConfigBitmapWindow import ConfigBitmapWindow
 from appCommon.CommonStrings import kOpenSourceVersion
 

@@ -52,7 +52,7 @@ from vitaToolbox.wx.GradientPanel import GradientPanel
 from appCommon.CommonStrings import kFrontEndLogName
 from appCommon.CommonStrings import kLiveHeaderSize
 from appCommon.DebugPrefs import getDebugPrefAsInt
-from .frontEnd.FrontEndUtils import getUserLocalDataDir
+from frontEnd.FrontEndUtils import getUserLocalDataDir
 from vitaToolbox.image.ImageConversion import convertWxBitmapToPil
 from vitaToolbox.strUtils.EnsureUnicode import ensureUtf8, ensureUnicode
 

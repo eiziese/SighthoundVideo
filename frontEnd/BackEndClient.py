@@ -66,8 +66,8 @@ from appCommon.CommonStrings import kMemStoreLicenseData
 from appCommon.CommonStrings import kMemStoreLicenseLoginStatus
 from appCommon.CommonStrings import kLoginStatusToken
 from appCommon.XmlRpcClientIdWrappers import ServerProxyWithClientId
-from .frontEnd.FrontEndUtils import getUserLocalDataDir
-from .frontEnd.FrontEndUtils import getServiceStartsBackend
+from frontEnd.FrontEndUtils import getUserLocalDataDir
+from frontEnd.FrontEndUtils import getServiceStartsBackend
 from launch.Launch import Launch
 
 

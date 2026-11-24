@@ -54,7 +54,7 @@ from vitaToolbox.sysUtils.TimeUtils import getTimeAsString, getDateAsString, for
 
 # Local imports...
 from appCommon.CommonStrings import kSupportEmail
-from .frontEnd.FrontEndUtils import getUserLocalDataDir
+from frontEnd.FrontEndUtils import getUserLocalDataDir
 
 # Constants...
 _kPcapTitle = "Camera Diagnostics"

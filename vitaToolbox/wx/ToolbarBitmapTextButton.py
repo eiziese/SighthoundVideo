@@ -37,6 +37,7 @@
 #*****************************************************************************
 
 import wx
+import wx.lib.buttons
 
 # Toolbox imports...
 from vitaToolbox.wx.BackgroundStyleUtils import kBackgroundStyle

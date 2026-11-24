@@ -568,7 +568,7 @@ class QueuedDataManagerCloud(ObjectCollector):
                 size = (self._thumbRes*kVeryLargeFactor, self._thumbRes)
             else:
                 size = (self._thumbRes, self._thumbRes*kVeryLargeFactor)
-            pilFrame.thumbnail(size, Image.ANTIALIAS)
+            pilFrame.thumbnail(size, Image.LANCZOS)
         try:
             if not os.path.isdir(dirname):
                 os.makedirs(dirname)

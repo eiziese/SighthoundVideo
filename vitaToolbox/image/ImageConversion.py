@@ -44,9 +44,6 @@ import ctypes
 from ctypes import c_ubyte, cast, POINTER
 
 
-# Not sure why this isn't the default for this function...
-ctypes.pythonapi.PyCObject_AsVoidPtr.argtypes = [ctypes.py_object]
-ctypes.pythonapi.PyCObject_AsVoidPtr.restype = ctypes.c_void_p
 
 # Common 3rd-party imports...
 
@@ -125,9 +122,11 @@ def getPilImaging(pilImg):
     @param  pilImg   The PIL image.
     @return imaging  The internal PIL imaging structure.
     """
-    imaging = ctypes.cast(ctypes.pythonapi.PyCObject_AsVoidPtr(pilImg.getim()),
-                          ctypes.POINTER(Imaging)                              )
-    return imaging
+    # This poked at PIL 1.x/Pillow 4 internals through PyCObject, which
+    # Python 3 doesn't have, and the Imaging struct layout above doesn't match
+    # current Pillow.  Nothing in the app calls it; use pilImg.tobytes() or
+    # numpy.asarray(pilImg) instead.
+    raise NotImplementedError("getPilImaging() isn't supported on Python 3")
 
 
 
@@ -160,7 +159,7 @@ def convertPilToNumpy(pilImage):
         # 0.0 to 1.0 range _and_ copy the data.
         # NOTE: I think this handles the stride automatically, unlike the
         # PIL one (?)
-        a = numpy.fromstring(pilImage.tobytes(), "B") / f255
+        a = numpy.frombuffer(pilImage.tobytes(), "B") / f255
 
         # Separate channels; all of this happens without copying...
         numpyImg = numpy.rollaxis(a.reshape((height, width, 3)), 2)

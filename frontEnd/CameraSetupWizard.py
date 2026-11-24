@@ -110,7 +110,7 @@ from .CameraTable import kCameraManufacturers
 from .CameraTable import kUpnpManufactrers
 from appCommon.CommonStrings import kAppName, kCameraConfigUrl
 from . import FrontEndEvents
-from .frontEnd.FrontEndUtils import getUserLocalDataDir
+from frontEnd.FrontEndUtils import getUserLocalDataDir
 
 from .LicensingHelpers import checkForMaxCameras
 from .LicensingHelpers import showResolutionWarning

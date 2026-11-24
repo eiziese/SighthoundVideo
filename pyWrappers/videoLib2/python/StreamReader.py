@@ -321,40 +321,40 @@ class StreamReader(object):
 
         # We should make sure that these URLs don't fail...  We shouldnt' be
         # touching these URLs.
-        >>> StreamReader._avoidBlankPasswordBug(u'device:9999:My w@cky web:cam')
-        u'device:9999:My w@cky web:cam'
-        >>> StreamReader._avoidBlankPasswordBug(u'http://www.yahoo.com/')
-        u'http://www.yahoo.com/'
-        >>> StreamReader._avoidBlankPasswordBug(u'http://myuser:mypass@www.yahoo.com/')
-        u'http://myuser:mypass@www.yahoo.com/'
-        >>> StreamReader._avoidBlankPasswordBug(u'http://myuser:@www.yahoo.com/')
-        u'http://myuser:@www.yahoo.com/'
-        >>> StreamReader._avoidBlankPasswordBug(u'completely@Bogus')
-        u'completely@Bogus'
+        >>> StreamReader._avoidBlankPasswordBug('device:9999:My w@cky web:cam')
+        'device:9999:My w@cky web:cam'
+        >>> StreamReader._avoidBlankPasswordBug('http://www.yahoo.com/')
+        'http://www.yahoo.com/'
+        >>> StreamReader._avoidBlankPasswordBug('http://myuser:mypass@www.yahoo.com/')
+        'http://myuser:mypass@www.yahoo.com/'
+        >>> StreamReader._avoidBlankPasswordBug('http://myuser:@www.yahoo.com/')
+        'http://myuser:@www.yahoo.com/'
+        >>> StreamReader._avoidBlankPasswordBug('completely@Bogus')
+        'completely@Bogus'
 
         # We purposely don't touch this one, mostly because I haven't thought
         # it through.  I'm pretty sure that a blank username/password is not
         # a valid case.  I'm about 99.9% sure that our camera wizard won't
         # let the user do this, anyway...
-        >>> StreamReader._avoidBlankPasswordBug(u'http://@www.yahoo.com/')
-        u'http://@www.yahoo.com/'
+        >>> StreamReader._avoidBlankPasswordBug('http://@www.yahoo.com/')
+        'http://@www.yahoo.com/'
 
         # This is the one we care about...
-        >>> StreamReader._avoidBlankPasswordBug(u'http://myuser@www.yahoo.com/')
-        u'http://myuser:@www.yahoo.com/'
-        >>> StreamReader._avoidBlankPasswordBug(u'HTTP://myuser@www.yahoo.com/')
-        u'http://myuser:@www.yahoo.com/'
+        >>> StreamReader._avoidBlankPasswordBug('http://myuser@www.yahoo.com/')
+        'http://myuser:@www.yahoo.com/'
+        >>> StreamReader._avoidBlankPasswordBug('HTTP://myuser@www.yahoo.com/')
+        'http://myuser:@www.yahoo.com/'
 
         # Let's not change rtsp.  We haven't heard any reports of problems, and
         # the RTSP code is very different than the HTTP code in FFMPEG.
-        >>> StreamReader._avoidBlankPasswordBug(u'rtsp://www.yahoo.com/')
-        u'rtsp://www.yahoo.com/'
-        >>> StreamReader._avoidBlankPasswordBug(u'rtsp://myuser:mypass@www.yahoo.com/')
-        u'rtsp://myuser:mypass@www.yahoo.com/'
-        >>> StreamReader._avoidBlankPasswordBug(u'rtsp://myuser:@www.yahoo.com/')
-        u'rtsp://myuser:@www.yahoo.com/'
-        >>> StreamReader._avoidBlankPasswordBug(u'rtsp://myuser@www.yahoo.com/')
-        u'rtsp://myuser@www.yahoo.com/'
+        >>> StreamReader._avoidBlankPasswordBug('rtsp://www.yahoo.com/')
+        'rtsp://www.yahoo.com/'
+        >>> StreamReader._avoidBlankPasswordBug('rtsp://myuser:mypass@www.yahoo.com/')
+        'rtsp://myuser:mypass@www.yahoo.com/'
+        >>> StreamReader._avoidBlankPasswordBug('rtsp://myuser:@www.yahoo.com/')
+        'rtsp://myuser:@www.yahoo.com/'
+        >>> StreamReader._avoidBlankPasswordBug('rtsp://myuser@www.yahoo.com/')
+        'rtsp://myuser@www.yahoo.com/'
 
         @param  url  The stream url to look at.  Could be ASCII str or unicode.
         @return url  The fixed up stream url.  Will be of the same type as
@@ -939,3 +939,4 @@ if __name__ == '__main__':
         test_main()
     else:
         print("Try calling with 'test' as the argument.")
+

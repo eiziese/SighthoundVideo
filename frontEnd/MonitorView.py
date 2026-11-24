@@ -85,8 +85,8 @@ from .LicensingHelpers import showHiddenCamsWarning
 from .RuleListPanel import RuleListPanel
 from .RenameCameraDialog import RenameCameraDialog
 from .RemoveCameraDialog import removeCamera
-from .frontEnd.FrontEndUtils import getUserLocalDataDir
-from .frontEnd.PacketCaptureDialog import HandlePacketCaptureRequest
+from frontEnd.FrontEndUtils import getUserLocalDataDir
+from frontEnd.PacketCaptureDialog import HandlePacketCaptureRequest
 from .FrontEndPrefs import getFrontEndPref
 from .FrontEndPrefs import setFrontEndPref
 from appCommon.ConfigBitmapWindow import ConfigBitmapWindow

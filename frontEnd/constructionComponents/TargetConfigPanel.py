@@ -218,7 +218,8 @@ class TargetConfigPanel(ConfigPanel):
                               outline=_kOverlayLineColor)
 
         label = str(height)
-        labelWidth, labelHeight = imgDraw.textsize(label)
+        # ImageDraw.textsize() was removed in Pillow 10.
+        _, _, labelWidth, labelHeight = imgDraw.textbbox((0, 0), label)
         imgDraw.text(((_kOverlayImageWidth-labelWidth)//2,
                       (height-labelHeight)//2), label, fill="black")
 
