@@ -82,7 +82,7 @@ def lookForOtherInstances(mainWindowName=None):
         #   result = ctypes.windll.user32.GetClassNameW(hwnd, className, 1024)
         #   print className.value
         if wx.Platform == '__WXMSW__':
-            hwnd = ctypes.windll.user32.FindWindowW(u'wxWindowClassNR', #PYCHECKER OK: No module attribute (windll) found
+            hwnd = ctypes.windll.user32.FindWindowW('wxWindowClassNR', #PYCHECKER OK: No module attribute (windll) found
                                                     mainWindowName)
             if hwnd:
                 ctypes.windll.user32.SetForegroundWindow(hwnd) #PYCHECKER OK: No module attribute (windll) found

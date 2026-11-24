@@ -46,7 +46,7 @@ from appCommon.LicenseUtils import kCamerasField, kStarterEdition
 from appCommon.CommonStrings import kAppName
 from appCommon.CommonStrings import kVersionString
 from appCommon.CommonStrings import kMajorVersionString
-from LicenseDialog import doShowLicenseDialog
+from .LicenseDialog import doShowLicenseDialog
 
 
 # Constants...

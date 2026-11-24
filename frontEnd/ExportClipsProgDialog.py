@@ -50,7 +50,7 @@ import wx
 # Toolbox imports...
 
 # Local imports...
-from frontEnd.FrontEndUtils import getUserLocalDataDir
+from .frontEnd.FrontEndUtils import getUserLocalDataDir
 
 _kPaddingSize = 4
 _kBorderSize = 16

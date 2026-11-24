@@ -152,7 +152,7 @@ class ClipReader(object):
 
         @return reader  A newly created reader; None upon error.
         """
-        from FfMpegClipReader import FfMpegClipReader
+        from .FfMpegClipReader import FfMpegClipReader
         reader = FfMpegClipReader(self._logFn)
         success = reader.open( self.path, self.width, self.height, self.firstMs, self.extras )
         if not success:
@@ -424,12 +424,12 @@ class ClipFrame(object):
 def getMsList(filename, logFn=None):
     """ A light(er)-weight utility to retrieve frame timestamps of a file
     """
-    from FfMpegClipReader import getMsList
+    from .FfMpegClipReader import getMsList
     return getMsList(filename, logFn)
 
 ##############################################################################
 def getDuration(filename, logFn=None):
     """ A light(er)-weight utility to retrieve frame timestamps of a file
     """
-    from FfMpegClipReader import getDuration
+    from .FfMpegClipReader import getDuration
     return getDuration(filename, logFn)

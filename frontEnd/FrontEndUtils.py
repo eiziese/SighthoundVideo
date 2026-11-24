@@ -38,7 +38,7 @@
 
 import os
 import wx
-import cPickle
+import pickle
 import sys
 
 from appCommon.CommonStrings import kAppName
@@ -218,14 +218,14 @@ def getRemotePathsFromSettings():
                 # Load the rule
                 ruleFilePath = os.path.join(ruleDir, fileName)
                 ruleFile = file(ruleFilePath, 'r')
-                rule = cPickle.load(ruleFile)
+                rule = pickle.load(ruleFile)
                 ruleFile.close()
 
                 # Load it's associated query
                 queryFileName = rule.getQueryName()+kQueryExt
                 queryFilePath = os.path.join(ruleDir, queryFileName)
                 queryFile = file(queryFilePath, 'r')
-                queryModel = cPickle.load(queryFile)
+                queryModel = pickle.load(queryFile)
                 queryFile.close()
 
                 responses = queryModel.getResponses()

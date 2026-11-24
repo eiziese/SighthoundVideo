@@ -284,7 +284,7 @@ def _GetDependentFiles(self, sourcePath):
 
         # Still no luck; as a last resort, let's see if we've seen the file
         # before in our search for dylibs above...
-        if filenameToFilepath.has_key(depFilename):
+        if depFilename in filenameToFilepath:
             dependencies.append(os.path.abspath(filenameToFilepath[depFilename]))
             continue
 
@@ -295,10 +295,10 @@ def _GetDependentFiles(self, sourcePath):
 
     # Report our missing dependencies...
     if filesNotFound:
-        print(
+        print((
             "=== DEPENDENCIES NOT FOUND === \n" +
             pformat(filesNotFound)
-        )
+        ))
 
     return dependencies
 
@@ -328,7 +328,7 @@ def main():
         ),
     ]
 
-    print("Options=%s" % str(OPTIONS))
+    print(("Options=%s" % str(OPTIONS)))
 
     setup(
         name = kAppName.replace(' ', '_'),
@@ -343,7 +343,7 @@ def main():
     # directory ourselves.
     sourcePath = os.path.abspath(os.path.join('.', 'build', BUNDLE_NAME + '.app'))
     destinationPath = os.path.abspath(os.path.join(TARGET_DIR, kAppName + '.app'))
-    print('Moving App %s --> %s' % (sourcePath, destinationPath))
+    print(('Moving App %s --> %s' % (sourcePath, destinationPath)))
     shutil.move(sourcePath, destinationPath)
 
     # This is a list of file we need to manually move as
@@ -354,8 +354,8 @@ if __name__ == '__main__':
         main()
     except:
         import traceback
-        print(
+        print((
             "Exception while executing cxFreeze script!! " +
             traceback.format_exc()
-        )
+        ))
         sys.exit(-1)

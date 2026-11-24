@@ -41,7 +41,7 @@
 Contains the BackEndPrefs class.
 """
 
-import cPickle
+import pickle
 import wx
 
 from vitaToolbox.networking.SimpleEmail import kDefaultEncryption
@@ -89,9 +89,9 @@ _kDefaultPrefs = {
         'host':         "",
         'port':         21,
         'isPassive':    True,
-        'directory':    u"",
-        'user':         u"",
-        'password':     u"",
+        'directory':    "",
+        'user':         "",
+        'password':     "",
     },
 
     'notificationSettings': {
@@ -170,7 +170,7 @@ class BackEndPrefs(object):
 
         try:
             f = open(self._prefsPath, "r")
-            self._prefs = cPickle.load(f)
+            self._prefs = pickle.load(f)
             f.close()
         except Exception:
             pass
@@ -208,7 +208,7 @@ class BackEndPrefs(object):
 
         try:
             f = open(self._prefsPath, "w")
-            cPickle.dump(self._prefs, f)
+            pickle.dump(self._prefs, f)
             f.close()
         except Exception:
             return

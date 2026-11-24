@@ -48,7 +48,7 @@ import os, glob
 import sys
 import time
 import collections
-import cStringIO, PIL, random, cgi, traceback, re, threading
+import io, PIL, random, cgi, traceback, re, threading
 
 # Toolbox imports...
 from vitaToolbox.loggingUtils.LoggingUtils import getLogger
@@ -63,10 +63,10 @@ from vitaToolbox.path.GetDiskSpaceAvailable import checkFreeSpace
 
 # Local imports...
 from appCommon.CommonStrings import kRemoteFolder, isLocalCamera, kMinFreeSysDriveSpaceMB
-from ClipManager import ClipManager
-import MessageIds
-from QueuedDataManagerCloud import QueuedDataManagerCloud
-from VideoPipeline import VideoPipeline
+from .ClipManager import ClipManager
+from . import MessageIds
+from .QueuedDataManagerCloud import QueuedDataManagerCloud
+from .VideoPipeline import VideoPipeline
 from videoLib2.python.StreamReader import StreamReader
 from videoLib2.python.ffmpegLog import FFmpegLog
 from videoLib2.python.VideoLibUtils import getTimestampFlags
@@ -74,11 +74,11 @@ from videoLib2.python.VideoLibUtils import getTimestampFlags
 from appCommon.TimingInfo import TimingInfo
 from appCommon.DebugPrefs import getDebugPrefAsInt
 
-from BackEndPrefs import BackEndPrefs, kLiveMaxBitrate, kLiveMaxBitrateDefault, kHardwareAccelerationDevice
-from BackEndPrefs import kLiveEnableTimestamp, kLiveEnableTimestampDefault, kLiveMaxResolution, kLiveMaxResolutionDefault
-from BackEndPrefs import kLiveEnableFastStart, kLiveEnableFastStartDefault, kGenThumbnailResolution, kGenThumbnailResolutionDefault
-from BackEndPrefs import kClipMergeThreshold, kClipMergeThresholdDefault
-from DebugLogManager import DebugLogManager
+from .BackEndPrefs import BackEndPrefs, kLiveMaxBitrate, kLiveMaxBitrateDefault, kHardwareAccelerationDevice
+from .BackEndPrefs import kLiveEnableTimestamp, kLiveEnableTimestampDefault, kLiveMaxResolution, kLiveMaxResolutionDefault
+from .BackEndPrefs import kLiveEnableFastStart, kLiveEnableFastStartDefault, kGenThumbnailResolution, kGenThumbnailResolutionDefault
+from .BackEndPrefs import kClipMergeThreshold, kClipMergeThresholdDefault
+from .DebugLogManager import DebugLogManager
 
 def OB_KEYARG(a): return a
 
@@ -213,8 +213,8 @@ class CameraCapture(object):
         self._logger = getLogger(cameraLocation + '.log', self._logDir)
         self._logger.grabStdStreams()
 
-        assert type(userDir) == unicode
-        assert type(clipMgrPath) == unicode
+        assert type(userDir) == str
+        assert type(clipMgrPath) == str
 
         self._lastMemoryStats = 0
         self._lastFreeSpaceCheck = 0
@@ -1029,7 +1029,7 @@ class CameraCapture(object):
             # undocumented query parameter: for testing purpose we can request a
             # dummy picture, which is rendered on the fly and right now consists
             # of random green lines on a black background. Nice to look at.
-            outp = cStringIO.StringIO()
+            outp = io.StringIO()
             img = PIL.Image.new("RGB", (width, height), "black")
             draw = PIL.ImageDraw.ImageDraw(img)
             for b in range(0, 255):
@@ -1158,7 +1158,7 @@ class CameraCapture(object):
                 except: pass
 
         fileIndex = -1
-        for ln in cStringIO.StringIO(m3u8):
+        for ln in io.StringIO(m3u8):
             ln = ln.rstrip()
             if ln.endswith(".ts"):
                 if fileIndex < 0:

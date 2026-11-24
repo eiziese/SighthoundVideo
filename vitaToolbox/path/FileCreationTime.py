@@ -43,7 +43,7 @@ import sys
 # ...need to also make sure that obfuscator doesn't obfuscate any of the
 # identifiers related to this module.
 try:
-    exec 'import Carbon.File, Carbon.Files'
+    exec('import Carbon.File, Carbon.Files')
 except:
     pass
 

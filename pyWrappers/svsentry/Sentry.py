@@ -21,7 +21,7 @@ from ctypes import cast, c_int, c_void_p, c_char_p, c_uint64, c_uint32, c_ubyte
 #   None for now...
 
 # Local imports...
-from LibraryHelper import load_library as _load_library
+from .LibraryHelper import load_library as _load_library
 
 
 ##############################################################################
@@ -639,7 +639,7 @@ class VideoPipeline (object):
                 break
 
         if len(self._frames) > self._NUM_FRAMES_TO_DISPLAY_WARNING:
-            print (
+            print((
                 "Warning! Possible memory leak, or very slow image processing detected! "
                 "msTimestamp of the oldest frame still held in memory: '%s ms', "
                 "msTimestamp of the most recent completed frame: '%s ms', "
@@ -647,5 +647,5 @@ class VideoPipeline (object):
                 % (
                     msTimestamp, finishedMs, len(self._frames),
                 )
-            )
+            ))
 

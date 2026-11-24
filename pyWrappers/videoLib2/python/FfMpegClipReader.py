@@ -210,7 +210,7 @@ def getMsList(filename, logFn=None):
 
     msListPtr = _lib.get_ms_list2(ensureUtf8(filename), logFn)
     if msListPtr:
-        msList = [msListPtr[i] for i in xrange(1, msListPtr[0]+1)]
+        msList = [msListPtr[i] for i in range(1, msListPtr[0]+1)]
         _lib.free_ms_list(byref(msListPtr))
         return msList
     else:
@@ -390,7 +390,7 @@ class FfMpegClipReader(object):
 
         msListPtr = _lib.get_ms_list(self._clip)
         if msListPtr:
-            msList = [msListPtr[i] for i in xrange(1, msListPtr[0]+1)]
+            msList = [msListPtr[i] for i in range(1, msListPtr[0]+1)]
             _lib.free_ms_list(byref(msListPtr))
             return msList
         else:

@@ -45,7 +45,7 @@ from PIL import Image, ImageDraw
 import wx
 
 # Local imports...
-from ConfigPanel import ConfigPanel
+from .ConfigPanel import ConfigPanel
 from appCommon.CommonStrings import kTargetSettingToLabel, kTargetLabelToSetting, kTargetLabels
 
 # Constants...
@@ -213,7 +213,7 @@ class TargetConfigPanel(ConfigPanel):
                            _kOverlayImageWidth - _kOverlayLineWidth,
                            height - _kOverlayLineWidth),
                           fill=_kOverlayBackgroundColor)
-        for i in xrange(_kOverlayLineWidth):
+        for i in range(_kOverlayLineWidth):
             imgDraw.rectangle((i, i, _kOverlayImageWidth-i-1, height-i-1),
                               outline=_kOverlayLineColor)
 
@@ -274,7 +274,7 @@ def test_main():
     """OB_REDACT
        Contains various self-test code.
     """
-    print "NO TESTS"
+    print("NO TESTS")
 
 
 ##############################################################################
@@ -282,4 +282,4 @@ if __name__ == '__main__':
     if len(sys.argv) > 1 and sys.argv[1] == "test":
         test_main()
     else:
-        print "Try calling with 'test' as the argument."
+        print("Try calling with 'test' as the argument.")

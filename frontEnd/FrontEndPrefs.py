@@ -39,7 +39,7 @@
 
 # Python imports...
 import os
-import cPickle as pickle
+import pickle as pickle
 import sys
 import getpass
 
@@ -48,7 +48,7 @@ import wx
 
 # Local imports...
 from appCommon.CommonStrings import kAppName
-from frontEnd.FrontEndUtils import getUserLocalDataDir
+from .frontEnd.FrontEndUtils import getUserLocalDataDir
 
 # These are stored in our app data directory...
 _kPrefsFileFmt = "Gui Prefs%s.pkl"
@@ -247,28 +247,28 @@ def main():
             _loadPrefsIfNeeded()
             prefs = _kDefaultPrefs.copy()
             prefs.update(_prefs)
-            print "\nAll prefs:"
-            print "\n".join("* %s: %s" % item for item in prefs.iteritems())
+            print("\nAll prefs:")
+            print("\n".join("* %s: %s" % item for item in prefs.items()))
         elif sys.argv[1] == '--help':
             # Print help
-            print "\n" + usage + "\n"
+            print("\n" + usage + "\n")
         elif len(sys.argv) == 2:
             (prefName, ) = sys.argv[1:]
-            print "\n* %s: %s" % (prefName, getFrontEndPref(prefName))
+            print("\n* %s: %s" % (prefName, getFrontEndPref(prefName)))
         else:
             # Get prefName and prefVal out of arugments...
             prefName, prefValStr = sys.argv[1:]
 
             # If the default value is not a string, assume we need an eval...
-            if isinstance(_kDefaultPrefs[prefName], basestring):
+            if isinstance(_kDefaultPrefs[prefName], str):
                 prefVal = prefValStr
             else:
                 prefVal = eval(prefValStr)
 
-            print "\nSetting %s to %s" % (prefName, str(prefVal))
+            print("\nSetting %s to %s" % (prefName, str(prefVal)))
             setFrontEndPref(prefName, prefVal)
     except Exception:
-        print "\n" + usage + "\n"
+        print("\n" + usage + "\n")
         raise
 
 

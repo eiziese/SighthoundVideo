@@ -50,5 +50,5 @@ def load_library(lib_name, lib_path=os.path.join(os.path.dirname( __file__ ), '.
     try:
         return ctypes.cdll.LoadLibrary(fullPath)
     except Exception:
-        print("Failed to load " % fullPath)
+        print(("Failed to load " % fullPath))
         raise

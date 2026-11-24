@@ -34,7 +34,7 @@
 #
 #*****************************************************************************
 
-import cPickle
+import pickle
 import ctypes
 import os
 import sys
@@ -83,7 +83,7 @@ def writeObjectToFile(filename, object, logger=None):
     @return                 True if successful, False if fails for whatever reason
     """
     try:
-        pickledObject = cPickle.dumps(object)
+        pickledObject = pickle.dumps(object)
         if not writeStringToFile(pickledObject):
             return False
     except:

@@ -77,7 +77,7 @@ def abspathU(path):
     try:
         return os.path.abspath(path)
     except UnicodeDecodeError:
-        return os.path.normpath(os.path.join(os.getcwdu(), path))
+        return os.path.normpath(os.path.join(os.getcwd(), path))
 
 
 ###############################################################

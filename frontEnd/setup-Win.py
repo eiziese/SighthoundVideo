@@ -79,7 +79,7 @@ cwd = os.path.abspath(os.path.curdir)
 # Get the paths to the MSVC CRT dll's folders.
 # They should be in the current working directory.
 msvc90Dir = os.path.join(cwd, MS_VC90_CRT+"."+ARCH)
-print("msvc90Dir=%s" % msvc90Dir)
+print(("msvc90Dir=%s" % msvc90Dir))
 
 # Add those locations to the path so that py2exe can find them during packaging.
 sys.path.extend([msvc90Dir,])

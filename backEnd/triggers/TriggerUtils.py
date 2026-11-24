@@ -116,7 +116,7 @@ def getBboxTrackingPoint(bbox, location='center'):
     @param  location  The location on the box to track
     @return point     X,Y coordinates of the requested point
     """
-    assert location in kTrackPointStrToInt.keys()
+    assert location in list(kTrackPointStrToInt.keys())
 
     # Remember that (x2, y2) on bbox are _outside_ the object; adjust so they're
     # not for the math below...

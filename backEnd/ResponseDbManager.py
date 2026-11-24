@@ -38,7 +38,7 @@
 
 
 # Python imports...
-import cPickle as pickle
+import pickle as pickle
 import sqlite3 as sql
 import time
 import os
@@ -175,7 +175,7 @@ class ResponseDbManager(object):
         @param  timeout   The time in seconds connections will wait for locks
                           to free without throwing an exception.
         """
-        assert type(filePath) == unicode
+        assert type(filePath) == str
 
         self._curDbPath = filePath
 

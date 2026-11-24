@@ -56,7 +56,7 @@ from vitaToolbox.loggingUtils.LoggingUtils import getLogger
 # Local imports...
 from appCommon.CommonStrings import kTestLiveFileName
 from appCommon.CommonStrings import kTestLiveHeaderSize
-import MessageIds
+from . import MessageIds
 from videoLib2.python.StreamReader import StreamReader
 
 def OB_KEYARG(a): return a
@@ -83,8 +83,8 @@ def runStream(cameraUri, storageDir, logDir, configDir, queue, extras):
     @param  queue           A queue used to send messages to the back end.
     @param  extras          A dictionary of extra params for the camera.
     """
-    assert type(storageDir) == unicode
-    assert type(logDir) == unicode
+    assert type(storageDir) == str
+    assert type(logDir) == str
 
     camera = TestStream(cameraUri, storageDir, logDir, configDir, queue, extras)
     camera.run()
@@ -117,7 +117,7 @@ class TestStream(object):
         self._ms = 0
 
         self._extras = extras
-        for k,v in _kCaptureExtras.iteritems():
+        for k,v in _kCaptureExtras.items():
             self._extras[k] = v
 
         self._mmap = None

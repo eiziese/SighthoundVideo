@@ -60,7 +60,7 @@ from vitaToolbox.sysUtils.TimeUtils import getTimeAsMs
 from vitaToolbox.profiling.MarkTime import TimerLogger
 
 # Local imports...
-from VideoMarkupModel import VideoMarkupModel
+from .VideoMarkupModel import VideoMarkupModel
 from videoLib2.python.ClipReader import ClipReader
 
 # Constants...
@@ -310,7 +310,7 @@ class DataManager(object):
         @param  timeout   The time in seconds connections will wait for locks
                           to free without throwing an exception.
         """
-        assert type(filePath) == unicode
+        assert type(filePath) == str
 
         self._curDbPath = filePath
 
@@ -326,9 +326,9 @@ class DataManager(object):
         # Use persistant mode for journal files.
         self._cur.execute("PRAGMA journal_mode=PERSIST").fetchall()
 
-        tables = map(operator.itemgetter(0),
+        tables = list(map(operator.itemgetter(0),
                      self._cur.execute('''SELECT name FROM sqlite_master '''
-                                       '''WHERE type="table"'''))
+                                       '''WHERE type="table"''')))
 
         if 'objects' not in tables:
             # Set up tables if they don't exist
@@ -814,7 +814,7 @@ class DataManager(object):
         #       we'll log the error and pick a "safe" time of 24 hours ago.
         if lastTime is None:
             self._logger.error("Last added time retrieved as None")
-            lastTime = long(time.time()*1000) - (1000*60*60*24)
+            lastTime = int(time.time()*1000) - (1000*60*60*24)
 
         minStartTime = lastTime - (1000 * 60 * 15)
 
@@ -1198,7 +1198,7 @@ class DataManager(object):
                     '''WHERE ''' + timeStr + actionQuery,
                     list(itertools.chain(*actionTargets))
                 ).fetchall()
-                objUids = map(str, map(operator.itemgetter(0), objRanges))
+                objUids = list(map(str, list(map(operator.itemgetter(0), objRanges))))
 
                 # We know that these objects were performing the right actions
                 # at some point during the time period, so add them in.
@@ -1823,7 +1823,7 @@ class DataManager(object):
     def _getRegionZones(self, filename):
         procW, procH = self._figureOutProcSize2(filename)
         if procW == 0 or procH == 0:
-            print "Couldn't get region boxes: procW=" + str(procW) + " procH=" + str(procH)
+            print("Couldn't get region boxes: procW=" + str(procW) + " procH=" + str(procH))
             return []
 
         zonesOverlay = []

@@ -43,10 +43,10 @@ import sys
 import traceback
 import json
 
-from Queue import Queue
+from queue import Queue
 
-from ClipManager import ClipManager
-from DataManager import DataManager
+from .ClipManager import ClipManager
+from .DataManager import DataManager
 
 from appCommon.hostedServices.FileUploader import FileUploader
 

@@ -48,7 +48,7 @@ import wave
 import pyaudio
 
 # Local imports...
-from BaseResponse import BaseResponse
+from .BaseResponse import BaseResponse
 
 from frontEnd.GetLaunchParameters import getLaunchParameters
 
@@ -77,7 +77,7 @@ class SoundResponse(BaseResponse):
 
         # We should always be passing as unicode, but we weren't previously,
         # hence this test.
-        if type(soundPath) == unicode:
+        if type(soundPath) == str:
             soundPath = soundPath.encode('utf-8')
 
         self._popenParamList = getLaunchParameters()
@@ -106,8 +106,8 @@ class SoundResponse(BaseResponse):
 
         alert = False
 
-        prevSeenObjs = self._itemDict.keys()
-        curObjs = rangeDict.keys()
+        prevSeenObjs = list(self._itemDict.keys())
+        curObjs = list(rangeDict.keys())
 
         for objId in curObjs:
             numRanges = len(rangeDict[objId])

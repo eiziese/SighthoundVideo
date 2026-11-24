@@ -17,11 +17,11 @@ Contains an interface to the c videolib module.
 
 from ctypes import CFUNCTYPE, POINTER, Structure, c_int, c_float, c_void_p
 from ctypes import c_longlong, c_char_p, string_at, byref
-import ConfigParser
+import configparser
 import os
 import shutil
 import sys
-import urlparse
+import urllib.parse
 import traceback
 import threading
 import time
@@ -219,8 +219,8 @@ class StreamFrame(object):
 class StreamReader(object):
     """A class for accessing video streams."""
     ###########################################################
-    def __init__(self, name='', clipManager=None, clipManagerLock=None, recordDir=u'.',
-                 storageDir=u'.', configDir=u'.', logFn=None, record=True,
+    def __init__(self, name='', clipManager=None, clipManagerLock=None, recordDir='.',
+                 storageDir='.', configDir='.', logFn=None, record=True,
                  moveFailedCallback=None,
                  initFrameBufferSize=0,
                  statsInterval=0):
@@ -367,7 +367,7 @@ class StreamReader(object):
         # schemes.
         if not url.startswith("device:"):
             # Split the URL using normal mechanisms...
-            scheme, netloc, path, query, fragment = urlparse.urlsplit(url)
+            scheme, netloc, path, query, fragment = urllib.parse.urlsplit(url)
 
             # We only do our magic if HTTP and there is auth info...
             if (scheme in ('http', 'https')) and ('@' in netloc):
@@ -380,7 +380,7 @@ class StreamReader(object):
                 # ...then, recreate the full location.
                 if authPart and (':' not in authPart):
                     netloc = '%s:@%s' % (authPart, hostPart)
-                    url = urlparse.urlunsplit((scheme, netloc, path,
+                    url = urllib.parse.urlunsplit((scheme, netloc, path,
                                                query, fragment))
 
         return url
@@ -557,7 +557,7 @@ class StreamReader(object):
             try:
                 if not os.path.isdir(targetFolder):
                     os.makedirs(targetFolder)
-            except Exception, e:
+            except Exception as e:
                 self._logFn(kLogLevelError, "Failed to create folder " + ensureUtf8(targetFolder) + ": " + str(e))
 
             src = os.path.join(self._recordDir, self._curFilename)
@@ -570,7 +570,7 @@ class StreamReader(object):
                     # Even if we've failed to create a folder, we try to move the file,
                     # so a `moveFailed' callback is triggered
                     shutil.move(src, dst)
-            except Exception, e:
+            except Exception as e:
                 self._logFn(kLogLevelError, "Failed to move file (" + ensureUtf8(src) + "->" + ensureUtf8(dst) + "): " + str(e))
                 self._moveFailedFn(os.path.join(self._curDirPath,
                                                 self._curFilename))
@@ -854,7 +854,7 @@ def getLocalCameraNames(logFn = None):
                                   "Exception info: %s" % traceback.format_exc())
             return cameraNames
 
-    for i in xrange(0, n):
+    for i in range(0, n):
 
         try:
             name = ensureUnicode(str(_videolib.get_local_camera_name(i)))
@@ -872,7 +872,7 @@ def getLocalCameraNames(logFn = None):
 
         resPairs = []
 
-        for j in xrange(0, numResPairs):
+        for j in range(0, numResPairs):
 
             try:
                 resPair = _videolib.get_supported_resolution_pair_of_device(i, j)
@@ -907,7 +907,7 @@ def getCodecConfig(configDir):
         @return codecConfig  A CodecConfig object.
     """
     codecConfig = CodecConfig()
-    parser = ConfigParser.RawConfigParser(kCodecDefaults)
+    parser = configparser.RawConfigParser(kCodecDefaults)
     parser.read(os.path.join(configDir, kCodecConfigFilename))
 
     if not parser.has_section(kSectionVideo):
@@ -937,4 +937,4 @@ if __name__ == '__main__':
     if len(sys.argv) > 1 and sys.argv[1] == "test":
         test_main()
     else:
-        print "Try calling with 'test' as the argument."
+        print("Try calling with 'test' as the argument.")

@@ -47,12 +47,12 @@ import traceback
 from PIL import Image
 from collections import deque, defaultdict
 
-from ObjectDetectorClient import ObjectDetectorClientLocal, ObjectDetectorClientInProcess
+from .ObjectDetectorClient import ObjectDetectorClientLocal, ObjectDetectorClientInProcess
 
 # Common 3rd-party imports...
 
 # Local imports...
-import MessageIds
+from . import MessageIds
 from appCommon.CommonStrings import kThumbsSubfolder
 
 from svsentry.Sentry import ObjectCollector, loadSentry
@@ -502,7 +502,7 @@ class QueuedDataManagerCloud(ObjectCollector):
             del self._trackedObjects[k]
 
         # Free all the frames that aren't needed anymore
-        for timestamp in self._frames.keys():
+        for timestamp in list(self._frames.keys()):
             if timestamp <= self._lastSentryFrameTimeMs:
                 del self._frames[timestamp]
 
@@ -795,7 +795,7 @@ class _QueuedObjId(object):
         if cls._idLastPurgeTime + cls._idPurgeInterval > ms:
             return
         # delete info about objects we haven't seen in awhile
-        for idNum in cls._idToQueuedObj.keys():
+        for idNum in list(cls._idToQueuedObj.keys()):
             if cls._idToQueuedObj[idNum].lastSeenBySentry + cls._idPurgeTimeout < ms:
                 del cls._idToQueuedObj[idNum]
         cls._idLastPurgeTime = ms
@@ -925,12 +925,12 @@ class _QueuedObjId(object):
         kHighConfidenceOverlap = 0.8
 
         sumFrames, sumScore, sumOverlap = self._getScoresForObservedTypes()
-        frameCount = len(self.externalDetections.keys())
+        frameCount = len(list(self.externalDetections.keys()))
 
         highConfidenceTypes = []
         bestSuperscore = 0
         bestSuperscoreType = None
-        allTypes = sumFrames.keys()
+        allTypes = list(sumFrames.keys())
 
         # See which object types we've seen so far, and if any of those stand out
         for type in allTypes:

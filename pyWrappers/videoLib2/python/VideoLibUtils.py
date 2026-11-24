@@ -110,7 +110,7 @@ def GetVideolibModulesList():
     index = 0
     modules = _videoLib.get_module_names()
     while modules[index] != None:
-        print modules[index]
+        print(modules[index])
         reslist.append(modules[index])
         index = index+1
 

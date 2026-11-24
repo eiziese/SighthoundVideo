@@ -55,7 +55,7 @@ from appCommon.CommonStrings import kAboutAccountsUrl
 from appCommon.CommonStrings import kCreateAccountUrl
 from appCommon.CommonStrings import kForgotPassUrl
 from appCommon.CommonStrings import kLoginStatusLastUser
-from BackEndClient import LicenseBackEndClient
+from .BackEndClient import LicenseBackEndClient
 from vitaToolbox.wx.DelayedProgressDialog import DelayedProgressDialog
 from vitaToolbox.wx.FontUtils import makeFontNotUnderlined
 from vitaToolbox.wx.TextCtrlUtils import setHyperlinkColors
@@ -303,7 +303,7 @@ class LoginDialog(wx.Dialog):
         try:
             self._licenseClient.login(email, password)
 
-            for _ in xrange(0, int(_kMaxConnectRetries)):
+            for _ in range(0, int(_kMaxConnectRetries)):
                 result = self._licenseClient.loginComplete(
                         _kConnectCheckIntervalSec)
                 if result is not None:

@@ -109,7 +109,7 @@ class SIOWrapper(object):
                                     "width":d.width,
                                     "height":d.height },
                               "score":d.score })
-            ptr = d.next
+            ptr = d.__next__
 
         self._lib.sioReleaseOutput(firstDetection)
         return id, { "objects":detections }

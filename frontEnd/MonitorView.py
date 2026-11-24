@@ -37,10 +37,10 @@
 #*****************************************************************************
 
 # Python imports...
-import cPickle
+import pickle
 import os
 import time
-import urlparse
+import urllib.parse
 import webbrowser
 import traceback
 
@@ -75,29 +75,29 @@ from vitaToolbox.wx.FixedMultiSplitterWindow import FixedMultiSplitterWindow
 # Local imports...
 from appCommon.CommonStrings import kCameraOn, kCameraOff
 from appCommon.CommonStrings import kCameraConnecting, kCameraFailed
-from CameraSetupWizard import CameraSetupWizard
-from CameraTable import kWebcamCamType
+from .CameraSetupWizard import CameraSetupWizard
+from .CameraTable import kWebcamCamType
 from appCommon.CommonStrings import kSlowFpsUrl, kSlowProcessingUrl
-import FrontEndEvents
-from LicensingHelpers import checkForMaxCameras
-from LicensingHelpers import showHiddenCamsWarning
-from RuleListPanel import RuleListPanel
-from RenameCameraDialog import RenameCameraDialog
-from RemoveCameraDialog import removeCamera
-from frontEnd.FrontEndUtils import getUserLocalDataDir
-from frontEnd.PacketCaptureDialog import HandlePacketCaptureRequest
-from FrontEndPrefs import getFrontEndPref
-from FrontEndPrefs import setFrontEndPref
+from . import FrontEndEvents
+from .LicensingHelpers import checkForMaxCameras
+from .LicensingHelpers import showHiddenCamsWarning
+from .RuleListPanel import RuleListPanel
+from .RenameCameraDialog import RenameCameraDialog
+from .RemoveCameraDialog import removeCamera
+from .frontEnd.FrontEndUtils import getUserLocalDataDir
+from .frontEnd.PacketCaptureDialog import HandlePacketCaptureRequest
+from .FrontEndPrefs import getFrontEndPref
+from .FrontEndPrefs import setFrontEndPref
 from appCommon.ConfigBitmapWindow import ConfigBitmapWindow
-from BaseView import BaseMonitorView
-from BaseView import makeVideoStatusBitmap as _makeVideoStatusBitmap
-from BaseView import kStatusTextConnecting
-from BaseView import kStatusTextCouldNotConnect
-from BaseView import kStatusTextNoRulesScheduled
-from BaseView import kStatusTextNoActiveRules
-from BaseView import kStatusTextCameraTurnedOff
-from BaseView import kStatusStartColor
-from BaseView import kStatusEndColor
+from .BaseView import BaseMonitorView
+from .BaseView import makeVideoStatusBitmap as _makeVideoStatusBitmap
+from .BaseView import kStatusTextConnecting
+from .BaseView import kStatusTextCouldNotConnect
+from .BaseView import kStatusTextNoRulesScheduled
+from .BaseView import kStatusTextNoActiveRules
+from .BaseView import kStatusTextCameraTurnedOff
+from .BaseView import kStatusStartColor
+from .BaseView import kStatusEndColor
 
 # Constants...
 
@@ -267,7 +267,7 @@ class MonitorView(BaseMonitorView):
             try:
                 largeView = OsCompatibleGLCanvas(self._topLeftPanel)
                 largeView.SetMinSize(_kFullVideoSize)
-            except GLExceptionSV, e:
+            except GLExceptionSV as e:
                 if e.version.startswith("1"):
                     # chances are we're in RDP land ... init as bitmap for now
                     # and try re-init later
@@ -1939,7 +1939,7 @@ class MonitorView(BaseMonitorView):
         """
         assert debugModeModel == self._debugModeModel
         if not debugModeModel.isDebugMode():
-            for loc, (_,_,_, nameLabel,_) in self._previewControls.iteritems():
+            for loc, (_,_,_, nameLabel,_) in self._previewControls.items():
                 nameLabel.SetLabel(loc)
 
 
@@ -2065,7 +2065,7 @@ class MonitorView(BaseMonitorView):
         _, url, _ = self._cameraSettings[cameraName]
 
         if isUpnpUrl(url):
-            upnpDeviceDict = cPickle.loads(self._backEndClient.getUpnpDevices())
+            upnpDeviceDict = pickle.loads(self._backEndClient.getUpnpDevices())
             url = realizeUpnpUrl(upnpDeviceDict, url)
 
             if not url:
@@ -2076,7 +2076,7 @@ class MonitorView(BaseMonitorView):
                 return
 
         if isOnvifUrl(url):
-            onvifDeviceDict = cPickle.loads(self._backEndClient.getOnvifDevices())
+            onvifDeviceDict = pickle.loads(self._backEndClient.getOnvifDevices())
             url = realizeOnvifUrl(onvifDeviceDict, url)
 
             if not url:
@@ -2091,7 +2091,7 @@ class MonitorView(BaseMonitorView):
         # Make a new URL with just the hostname and port...
         # ...we'll also force to http port 80 (as a guess) if the URL
         # is non-http...
-        splitResult = urlparse.urlsplit(url)
+        splitResult = urllib.parse.urlsplit(url)
         scheme = splitResult.scheme
         netloc = splitResult.hostname
 
@@ -2110,7 +2110,7 @@ class MonitorView(BaseMonitorView):
             # Http, and there's a port.  Add it in...
             netloc += ':%d' % port
 
-        linkStr = urlparse.urlunsplit((scheme, netloc, "/", "", ""))
+        linkStr = urllib.parse.urlunsplit((scheme, netloc, "/", "", ""))
         webbrowser.open(linkStr)
 
 
@@ -2410,5 +2410,5 @@ class _cameraEnabledModel(AbstractModel):
 ##############################################################################
 
 if __name__ == '__main__':
-    from FrontEndApp import main
+    from .FrontEndApp import main
     main()

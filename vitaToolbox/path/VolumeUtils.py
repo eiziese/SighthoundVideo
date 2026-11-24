@@ -47,7 +47,7 @@ import os
 import sys
 import subprocess
 
-from PathUtils import abspathU
+from .PathUtils import abspathU
 
 from vitaToolbox.ctypesUtils.LoadLibrary import LoadLibrary
 

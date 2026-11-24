@@ -36,10 +36,10 @@
 #
 #*****************************************************************************
 
-import sys, os, socket, time, subprocess, shutil, hashlib, base64, httplib, re
+import sys, os, socket, time, subprocess, shutil, hashlib, base64, http.client, re
 import traceback, random, pickle, webstuff, MessageIds, uuid
 import ctypes
-import urllib
+import urllib.request, urllib.parse, urllib.error
 
 from subprocess import Popen, PIPE
 
@@ -68,7 +68,7 @@ from appCommon.CommonStrings import kXNATExeName
 from appCommon.CommonStrings import kNginxMarkerArg
 from appCommon.CommonStrings import kXNATMarkerArg
 from logging import LoggerAdapter
-from DebugLogManager import DebugLogManager
+from .DebugLogManager import DebugLogManager
 
 
 """
@@ -471,7 +471,7 @@ def _createKeyPairAndCertificate(basePath, contact, name, logger):
         env2[_kOpenSSLConfEnvVar] = ensureUtf8(conf)
         if _kIsWin:
             env3 = {}
-            for k, v in env2.iteritems():
+            for k, v in env2.items():
                 try:
                     env3[str(k)] = str(v)  # must _not_ be Unicode apparently
                 except:
@@ -1934,7 +1934,7 @@ class PortOpener:
         timeout = self._timeout + _kPortOpenerCheckExtraSecs
         hc = HttpClient(timeout, self._logger)
         status, doc, _ = hc.get(url)
-        if httplib.OK == status:
+        if http.client.OK == status:
             return doc
         if status:
             self._logger.error("check URL status %d" % status)

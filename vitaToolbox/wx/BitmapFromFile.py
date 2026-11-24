@@ -71,7 +71,7 @@ def bitmapFromFile(f, platformBmps=True):
     if type(f) == str:
         f = f.decode('utf-8')
 
-    if platformBmps and isinstance(f, basestring):
+    if platformBmps and isinstance(f, str):
         platformExt = ""
 
         if wx.Platform == "__WXMAC__":

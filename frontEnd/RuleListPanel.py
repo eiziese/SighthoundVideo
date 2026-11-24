@@ -72,8 +72,8 @@ from appCommon.CommonStrings import kSoundResponse
 from appCommon.CommonStrings import kFtpResponse
 from appCommon.CommonStrings import kLocalExportResponse
 from backEnd.SavedQueryDataModel import SavedQueryDataModel
-from QueryEditorDialog import QueryEditorDialog
-from RuleScheduleDialog import RuleScheduleDialog
+from .QueryEditorDialog import QueryEditorDialog
+from .RuleScheduleDialog import RuleScheduleDialog
 
 
 _kCtrlPadding = 8
@@ -422,7 +422,7 @@ class RuleListPanel(BorderImagePanel):
         """Add all controls to the list in a sorted order."""
         self._ruleSizer.Clear(False)
 
-        names = self._controls.keys()
+        names = list(self._controls.keys())
         names.sort(cmp=lambda x,y: cmp(x.lower(), y.lower()))
 
         enabled = []

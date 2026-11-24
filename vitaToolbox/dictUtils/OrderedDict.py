@@ -39,7 +39,7 @@
 
 
 # Python imports...
-from   itertools import izip
+
 import sys
 from   UserDict import DictMixin
 
@@ -129,7 +129,7 @@ class OrderedDict(object, DictMixin):
             # sequence (which has two-tuples).  Anything else should have been
             # caused an exception by the call to dict() above.
             try:
-                self.__orderedKeys = list(seqOrMapping.iterkeys())
+                self.__orderedKeys = list(seqOrMapping.keys())
             except Exception:
                 self.__orderedKeys = [k for (k, v) in seqOrMapping]
         else:
@@ -227,7 +227,7 @@ class OrderedDict(object, DictMixin):
         """
         return '{' + \
                ', '.join('%s: %s' % (repr(k), repr(v))
-                         for (k, v) in self.iteritems()) + \
+                         for (k, v) in self.items()) + \
                '}'
 
 
@@ -237,7 +237,7 @@ class OrderedDict(object, DictMixin):
 
         @return  s  Our string representation.
         """
-        return self.__class__.__name__ + '(' + str(self.items()) + ')'
+        return self.__class__.__name__ + '(' + str(list(self.items())) + ')'
 
 
     ###########################################################
@@ -250,7 +250,7 @@ class OrderedDict(object, DictMixin):
         # want to be equal to a normal dictionary, even if its keys just happen
         # to come out in the same order as ours.
         if isinstance(other, OrderedDict):
-            return self.items() == other.items()
+            return list(self.items()) == list(other.items())
         return False
 
 
@@ -267,4 +267,4 @@ if __name__ == '__main__':
     if len(sys.argv) > 1 and sys.argv[1] == "test":
         test_main()
     else:
-        print "Try calling with 'test' as the argument."
+        print("Try calling with 'test' as the argument.")

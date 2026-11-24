@@ -51,7 +51,7 @@ nopslines = 0
 nomatches = 0
 requests = {}
 for fname in sys.argv[1:]:
-    print "reading %s..." % fname
+    print("reading %s..." % fname)
     f = open(fname)
     for ln in f.readlines():
         lines += 1
@@ -75,7 +75,7 @@ no401s = 0
 opens = {}
 notOpens = {}
 ipReqs = {}
-for reqId in requests.keys():
+for reqId in list(requests.keys()):
     msgs = requests[reqId]
     m = reMsg.match(msgs[0][1])
     if m is None:
@@ -105,11 +105,11 @@ for reqId in requests.keys():
 
 mixedOpens = {}
 limits = [0, 0, 0, 0, 0]
-cmin = sys.maxint
+cmin = sys.maxsize
 cmax = 0
 std = 24 * 30
-for o in opens.keys():
-    if notOpens.has_key(o):
+for o in list(opens.keys()):
+    if o in notOpens:
         c = mixedOpens.get(o, 0)
         mixedOpens[o] = 1 + c
     c = opens[o]
@@ -127,20 +127,20 @@ for o in opens.keys():
     else:
         limits[4] += 1
 
-print ("%d lines" % lines)  # number of log lines read
-print ("%d none-portcheck lines" % nopslines) # number of log lines not emitted by portcheck.php
-print ("%d no-matches" % nomatches)  # number of lines which didn't match the log format portcheck.php emits
-print ("%d requests" % len(requests)) # number of individual requests detected
-print ("%d no-IPs" % noIPs) # number of requests for which no IP could be determined
-print ("%d local-IPs" % len(localIPs)) # number of IPs which are local network or 0.0.0.*
-print ("%d public-IPs" % len(publicIPs)) # number of IPs which are external
-print ("%d no-401s" % no401s) # number of requests which didn't show a 401 response from the SV (=port not open)
-print ("%d not-opens" % len(notOpens)) # number of port-is-no-reachable IPs
-print ("%d mixed-opens" % len(mixedOpens)) # number of IPs which has open successes and failures
-print ("%d opens" % len(opens)) # number of port-is-open IPs
-print ("%s limits (min: %d, max: %d, std: %d)" % (limits, cmin, cmax, std)) # pseudo histogram of port opening activity
+print(("%d lines" % lines))  # number of log lines read
+print(("%d none-portcheck lines" % nopslines)) # number of log lines not emitted by portcheck.php
+print(("%d no-matches" % nomatches))  # number of lines which didn't match the log format portcheck.php emits
+print(("%d requests" % len(requests))) # number of individual requests detected
+print(("%d no-IPs" % noIPs)) # number of requests for which no IP could be determined
+print(("%d local-IPs" % len(localIPs))) # number of IPs which are local network or 0.0.0.*
+print(("%d public-IPs" % len(publicIPs))) # number of IPs which are external
+print(("%d no-401s" % no401s)) # number of requests which didn't show a 401 response from the SV (=port not open)
+print(("%d not-opens" % len(notOpens))) # number of port-is-no-reachable IPs
+print(("%d mixed-opens" % len(mixedOpens))) # number of IPs which has open successes and failures
+print(("%d opens" % len(opens))) # number of port-is-open IPs
+print(("%s limits (min: %d, max: %d, std: %d)" % (limits, cmin, cmax, std))) # pseudo histogram of port opening activity
 
-for mo in mixedOpens.keys():
+for mo in list(mixedOpens.keys()):
     ipReq = ipReqs[mo]
     if len(ipReq) < 100:
         continue
@@ -152,7 +152,7 @@ for mo in mixedOpens.keys():
             dt = datetime.datetime(*(tm[0:6]))
             lns.append((dt, req[0], itm[1]))
     lns.sort(cmp=lambda x,y: cmp(x[0], y[0]))
-    print "writing %s ..." % fname
+    print("writing %s ..." % fname)
     f = open(fname, "w")
     for ln in lns:
         f.write("%s - %s - %s\n" % ln)

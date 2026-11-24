@@ -37,9 +37,9 @@
 
 import os
 import sys
-from BaseHTTPServer import BaseHTTPRequestHandler, HTTPServer
-import SocketServer
-import MessageIds
+from http.server import BaseHTTPRequestHandler, HTTPServer
+import socketserver
+from . import MessageIds
 import traceback
 import json
 import time
