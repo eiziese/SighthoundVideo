@@ -215,6 +215,11 @@ class BackEndClient(object):
             # Try a kill
             strayProcesses = getBackendProcesses()
             strayProcesses.extend(getProcessesWithName(kWebcamExeName))
+            if sys.platform == "win32" and not hasattr(sys, 'frozen'):
+                # Running from source our back end is python.exe, so on
+                # Windows these by-name matches can only be an *installed*
+                # Sighthound Video's processes.  Leave those alone.
+                strayProcesses = []
             for strayProcess in strayProcesses:
                 try:
                     killProcess(strayProcess)

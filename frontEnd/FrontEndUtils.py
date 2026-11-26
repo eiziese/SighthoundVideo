@@ -107,6 +107,12 @@ def getUserLocalDataDir():
     @return The user data directory. None if it cannot be determined.
     """
     global _kDataDir
+    # Running from source, SV_DATA_DIR points the app at a separate data
+    # folder so a dev copy can't touch (or rewrite in a newer format) the
+    # data of an installed Sighthound Video on the same machine.
+    devDataDir = os.getenv("SV_DATA_DIR")
+    if devDataDir and not hasattr(sys, 'frozen'):
+        return os.path.abspath(devDataDir)
     if serviceAvailable():
         if _kDataDir is None:
             launch = Launch()
