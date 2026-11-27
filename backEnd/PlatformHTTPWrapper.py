@@ -83,6 +83,8 @@ def HandlerFactory(logger, sio):
             self.send_response(response)
             self.send_header('Content-type', contentType)
             self.end_headers()
+            if isinstance(text, str):
+                text = text.encode('utf-8')
             self.wfile.write(text)
             self.wfile.close()
 
@@ -110,9 +112,10 @@ def HandlerFactory(logger, sio):
             kMaxPostLen = 25*1024*1024 # 25MB
             start = time.time()
             try:
-                contentLength = int(self.headers.getheader('content-length'))
-                w = int(self.headers.getheader('x-width'))
-                h = int(self.headers.getheader('x-height'))
+                # (Python 3's http.server headers have get(), not getheader().)
+                contentLength = int(self.headers.get('content-length'))
+                w = int(self.headers.get('x-width'))
+                h = int(self.headers.get('x-height'))
                 if contentLength is None \
                     or contentLength > kMaxPostLen \
                     or contentLength <= 0:
@@ -142,6 +145,7 @@ def HandlerFactory(logger, sio):
             except:
                 self._logger.error("Error while processing POST request: " + traceback.format_exc())
                 self._sendErrorResponse("Failed to parse POST parameters")
+                return
 
             self._sendJSONResponse(output)
 
