@@ -51,6 +51,7 @@ from appCommon.CommonStrings import kSoundResponse, kCommandResponse
 from appCommon.CommonStrings import kFtpResponse
 from appCommon.CommonStrings import kLocalExportResponse, kPushResponse
 from appCommon.CommonStrings import kIftttResponse, kWebhookResponse
+from appCommon.CommonStrings import kNtfyResponse
 
 # Constants...
 _kNumRowsToShow = 6
@@ -103,6 +104,7 @@ class LookForList(ListBoxWithIcons):
         self._bitmaps[kPushResponse] = self._bitmaps[kEmailResponse]
         self._bitmaps[kIftttResponse] = self._bitmaps[kEmailResponse]
         self._bitmaps[kWebhookResponse] = self._bitmaps[kEmailResponse]
+        self._bitmaps[kNtfyResponse] = self._bitmaps[kEmailResponse]
 
 
     ###########################################################

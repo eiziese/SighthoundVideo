@@ -65,6 +65,7 @@ from appCommon.CommonStrings import kCommandResponse, kCommandResponseLookup
 from appCommon.CommonStrings import kEmailResponse
 from appCommon.CommonStrings import kIftttResponse
 from appCommon.CommonStrings import kWebhookResponse
+from appCommon.CommonStrings import kNtfyResponse, kDefaultNtfyServer
 from appCommon.CommonStrings import kPushResponse
 from appCommon.CommonStrings import kRecordResponse
 from appCommon.CommonStrings import kSoundResponse
@@ -76,6 +77,7 @@ from appCommon.CommonStrings import kPushHelpUrl
 from appCommon.CommonStrings import kFrontEndLogName
 from appCommon.LicenseUtils import hasPaidEdition
 from frontEnd.EmailSetupDialog import EmailSetupDialog
+from backEnd.responses.NtfyResponse import makeNtfyUrl, validateNtfyTopic
 from frontEnd.FtpSetupDialog import FtpSetupDialog
 from frontEnd.OptionsDialog import OptionsDialog
 from frontEnd.FrontEndUtils import promptUserIfRemotePathEvtHandler
@@ -107,6 +109,7 @@ _kRunCommandStr = "Run the command:"
 _kRunTestStr = "Test"
 
 _kWebhookStr = "Execute a webhook:"
+_kNtfyStr = "Send a phone alert (ntfy)"
 
 _kRecordEventStr = "My computer"
 
@@ -336,6 +339,104 @@ class WebhookEditor(wx.Dialog):
 
 
 ##############################################################################
+class NtfySetupDialog(wx.Dialog):
+    """Ask for the ntfy server and topic, with a button to send a test alert."""
+
+    ###########################################################
+    def __init__(self, parent, server, topic):
+        """NtfySetupDialog constructor.
+
+        @param  parent  Our parent UI element.
+        @param  server  The current ntfy server.
+        @param  topic   The current topic.
+        """
+        super(NtfySetupDialog, self).__init__(
+            parent, title="Phone alerts (ntfy)",
+            style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER
+        )
+
+        help = AutoWrapStaticText(self, -1,
+            "Install the free ntfy app on your phone and subscribe to a "
+            "topic. Anyone who knows the topic name can read your alerts, so "
+            "pick something hard to guess.")
+        help.SetMinSize((360, -1))
+        link = wx.adv.HyperlinkCtrl(self, wx.ID_ANY, "About ntfy",
+                                    "https://ntfy.sh")
+        setHyperlinkColors(link)
+
+        topicLabel = wx.StaticText(self, -1, "Topic:")
+        self._topicField = wx.TextCtrl(self, -1, topic or '')
+        serverLabel = wx.StaticText(self, -1, "Server:")
+        self._serverField = wx.TextCtrl(self, -1, server or kDefaultNtfyServer)
+        self._testButton = wx.Button(self, -1, "Send test alert")
+
+        grid = wx.FlexGridSizer(rows=0, cols=2, vgap=8, hgap=8)
+        grid.AddGrowableCol(1)
+        grid.Add(topicLabel, 0, wx.ALIGN_CENTER_VERTICAL)
+        grid.Add(self._topicField, 1, wx.EXPAND)
+        grid.Add(serverLabel, 0, wx.ALIGN_CENTER_VERTICAL)
+        grid.Add(self._serverField, 1, wx.EXPAND)
+
+        mainSizer = wx.BoxSizer(wx.VERTICAL)
+        mainSizer.Add(help, 0, wx.EXPAND | wx.BOTTOM, 4)
+        mainSizer.Add(link, 0, wx.BOTTOM, 12)
+        mainSizer.Add(grid, 0, wx.EXPAND | wx.BOTTOM, 12)
+        mainSizer.Add(self._testButton, 0, wx.ALIGN_LEFT)
+
+        borderSizer = wx.BoxSizer(wx.VERTICAL)
+        borderSizer.Add(mainSizer, 1, wx.EXPAND | wx.ALL, 12)
+        borderSizer.Add(self.CreateStdDialogButtonSizer(wx.OK | wx.CANCEL), 0,
+                        wx.EXPAND | wx.BOTTOM, 12)
+        self.SetSizerAndFit(borderSizer)
+
+        self._testButton.Bind(wx.EVT_BUTTON, self.OnTest)
+        self.Bind(wx.EVT_BUTTON, self.OnOK, id=wx.ID_OK)
+        self.CenterOnParent()
+        self._topicField.SetFocus()
+
+    ###########################################################
+    def Topic(self):
+        return self._topicField.GetValue().strip()
+
+    ###########################################################
+    def Server(self):
+        return self._serverField.GetValue().strip() or kDefaultNtfyServer
+
+    ###########################################################
+    def _check(self):
+        error = validateNtfyTopic(self.Topic())
+        if error is not None:
+            wx.MessageBox(error, "Phone alerts (ntfy)",
+                          wx.OK | wx.ICON_ERROR, self)
+            return False
+        return True
+
+    ###########################################################
+    def OnTest(self, event):
+        """Send a test alert straight from the UI."""
+        if not self._check():
+            return
+        import urllib.request
+        url = makeNtfyUrl(self.Server(), self.Topic(), "Sighthound Video test")
+        req = urllib.request.Request(url, method="POST",
+            data="If you can read this, phone alerts are working.".encode())
+        try:
+            with wx.BusyCursor():
+                urllib.request.urlopen(req, timeout=15).read()
+            wx.MessageBox("Test alert sent. Check your phone.",
+                          "Phone alerts (ntfy)", wx.OK | wx.ICON_INFORMATION,
+                          self)
+        except Exception as e:
+            wx.MessageBox("Couldn't send the test alert:\n%s" % e,
+                          "Phone alerts (ntfy)", wx.OK | wx.ICON_ERROR, self)
+
+    ###########################################################
+    def OnOK(self, event):
+        if self._check():
+            self.EndModal(wx.ID_OK)
+
+
+##############################################################################
 class ResponseConfigPanel(ConfigPanel):
     """The block configuration panel for a camera."""
 
@@ -391,6 +492,9 @@ class ResponseConfigPanel(ConfigPanel):
         self._emailCheckbox = wx.CheckBox(actionPanel, -1, _kSendEmailStr)
         self._emailSettingsButton = wx.Button(actionPanel, -1,
                                               _kSettingsButtonLabel)
+        self._ntfyCheckbox = wx.CheckBox(actionPanel, -1, _kNtfyStr)
+        self._ntfySettingsButton = wx.Button(actionPanel, -1,
+                                             _kSettingsButtonLabel)
         if self._hasPaidVersion:
             self._pushCheckbox = wx.CheckBox(actionPanel, -1, _kSendPushStr)
             pushHelpLink = wx.adv.HyperlinkCtrl(actionPanel, wx.ID_ANY, _kSendPushHelpStr, kPushHelpUrl)
@@ -466,24 +570,22 @@ class ResponseConfigPanel(ConfigPanel):
 
         row=0
         if self._hasPaidVersion:
-            box = wx.BoxSizer(wx.HORIZONTAL)
-            box.Add(self._pushCheckbox, 0, wx.EXPAND)
-            box.Add(pushHelpLink, 1, wx.ALIGN_LEFT | wx.EXPAND)
-            actionSizer.Add(box, pos=(row, 0), span=(1, 2))
-            row += 1
+            # Sighthound's mobile push and IFTTT services have been shut
+            # down, so those actions are hidden (ntfy replaces them).  The
+            # widgets still exist so the rest of this panel's code works.
+            for win in (self._pushCheckbox, pushHelpLink, self._iftttCheckbox,
+                        iftttHelpLink, self._iftttTestButton):
+                win.Hide()
+
+        actionSizer.Add(self._ntfyCheckbox, pos=(row, 0), flag=wx.EXPAND)
+        actionSizer.Add(self._ntfySettingsButton, pos=(row, 1), flag=wx.EXPAND)
+        row += 1
 
         actionSizer.Add(self._emailCheckbox, pos=(row, 0), flag=wx.EXPAND)
         actionSizer.Add(self._emailSettingsButton, pos=(row, 1), flag=wx.EXPAND)
         row += 1
 
         if self._hasPaidVersion:
-            box = wx.BoxSizer(wx.HORIZONTAL)
-            box.Add(self._iftttCheckbox, 0, wx.EXPAND)
-            box.Add(iftttHelpLink, 1, wx.ALIGN_LEFT | wx.EXPAND)
-            actionSizer.Add(box, pos=(row, 0))
-            actionSizer.Add(self._iftttTestButton, pos=(row, 1), flag=wx.EXPAND)
-            row += 1
-
             actionSizer.Add(self._webhookCheckbox, pos=(row, 0))
             actionSizer.Add(self._webhookEditButton, pos=(row, 1), flag=wx.EXPAND)
             row += 1
@@ -518,6 +620,8 @@ class ResponseConfigPanel(ConfigPanel):
         self._recordSettingsButton.Bind(wx.EVT_BUTTON, self.OnRecordConfig)
         self._emailCheckbox.Bind(wx.EVT_CHECKBOX, self.OnUiChange)
         self._emailSettingsButton.Bind(wx.EVT_BUTTON, self.OnEmailConfig)
+        self._ntfyCheckbox.Bind(wx.EVT_CHECKBOX, self.OnNtfyCheck)
+        self._ntfySettingsButton.Bind(wx.EVT_BUTTON, self.OnNtfyConfig)
         if self._hasPaidVersion:
             self._pushCheckbox.Bind(wx.EVT_CHECKBOX, self.OnUiChange)
             self._iftttCheckbox.Bind(wx.EVT_CHECKBOX, self.OnIftttCheck)
@@ -539,6 +643,8 @@ class ResponseConfigPanel(ConfigPanel):
             self._webhookEditButton.Bind(wx.EVT_BUTTON, self.OnWebhookEdit)
 
         # those will be updated momentarily
+        self._ntfyServer = kDefaultNtfyServer
+        self._ntfyTopic = ''
         self._webhookURI = None
         self._webhookContentType = None
         self._webhookContent = None
@@ -685,6 +791,11 @@ class ResponseConfigPanel(ConfigPanel):
                     config['isEnabled'] = bool(self._pushCheckbox.GetValue())
             elif responseName == kEmailResponse:
                 config['isEnabled'] = bool(self._emailCheckbox.GetValue())
+
+            elif responseName == kNtfyResponse:
+                config['isEnabled'] = bool(self._ntfyCheckbox.GetValue())
+                config['ntfyServer'] = self._ntfyServer
+                config['ntfyTopic'] = self._ntfyTopic
 
             elif responseName == kWebhookResponse:
                 if self._hasPaidVersion:
@@ -857,6 +968,11 @@ class ResponseConfigPanel(ConfigPanel):
                     self._webhookContentType = config.get('webhookContentType', '')
                     self._webhookContent = config.get('webhookContent', '')
 
+            elif responseName == kNtfyResponse:
+                self._ntfyServer = config.get('ntfyServer', kDefaultNtfyServer)
+                self._ntfyTopic = config.get('ntfyTopic', '')
+                self._ntfyCheckbox.SetValue(config.get('isEnabled', False))
+
             elif responseName == kEmailResponse:
                 # Set the checkbox; do this after setting the field, since
                 # settings the field may cause an event to go which will
@@ -964,6 +1080,38 @@ class ResponseConfigPanel(ConfigPanel):
         self.OnUiChange(event)
 
     ############################################################
+    def OnNtfyCheck(self, event=None):
+        """Handle a toggle of the ntfy checkbox; ask for a topic if needed.
+
+        @param  event  The event (ignored).
+        """
+        if self._ignoreCustomFieldUpdate:
+            return
+        if self._ntfyCheckbox.GetValue() and not self._ntfyTopic:
+            self.OnNtfyConfig(event)
+            if not self._ntfyTopic:
+                self._ntfyCheckbox.SetValue(False)
+        self.OnUiChange(event)
+
+
+    ############################################################
+    def OnNtfyConfig(self, event=None):
+        """Edit the ntfy server and topic.
+
+        @param  event  The button event (ignored).
+        """
+        dlg = NtfySetupDialog(self, self._ntfyServer, self._ntfyTopic)
+        try:
+            if dlg.ShowModal() == wx.ID_OK:
+                self._ntfyServer = dlg.Server()
+                self._ntfyTopic = dlg.Topic()
+                self._ntfyCheckbox.SetValue(True)
+                self.OnUiChange(event)
+        finally:
+            dlg.Destroy()
+
+
+    ############################################################
     def OnWebhookEdit(self, event):
         """Test the specified webhook.
 
@@ -1067,11 +1215,18 @@ def checkResponses(dataModel, backEndClient, topLevelParent):
                 dataModel.setResponses(responseConfigList)
 
         elif (responseName == kPushResponse) and config.get('isEnabled'):
-            if hasPaidEdition(backEndClient.getLicenseData()):
-                if not backEndClient.enableNotifications():
-                    wx.MessageBox(_kPushRegFailedStr, _kPushRegFailedTitleStr,
-                                  wx.OK | wx.ICON_ERROR, topLevelParent)
-                    return False
+            # Sighthound's push gateway is gone, so registering would always
+            # fail and block saving the rule.  The action is ignored by the
+            # back end now; just switch it off.
+            config['isEnabled'] = False
+            dataModel.setResponses(responseConfigList)
+
+        elif (responseName == kNtfyResponse) and config.get('isEnabled'):
+            error = validateNtfyTopic(config.get('ntfyTopic', ''))
+            if error is not None:
+                wx.MessageBox(error, "Phone alert (ntfy)",
+                              wx.OK | wx.ICON_ERROR, topLevelParent)
+                return False
 
         elif (responseName == kIftttResponse) and config.get('isEnabled'):
             pass
@@ -1082,7 +1237,7 @@ def checkResponses(dataModel, backEndClient, topLevelParent):
             contentType = config.get('webhookContentType', '')
             error = _validateWebhook(uri, contentType, content)
             if error is not None:
-                wx.MessageBox(error, "Invalid webhook params", wx.OK | wx.ICON_ERROR, self)
+                wx.MessageBox(error, "Invalid webhook params", wx.OK | wx.ICON_ERROR, topLevelParent)
                 return False
         elif (responseName == kEmailResponse) and config.get('isEnabled'):
             # Get address, handling old-style rules...

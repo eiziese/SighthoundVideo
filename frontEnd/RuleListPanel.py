@@ -64,7 +64,7 @@ from vitaToolbox.sysUtils.TimeUtils import formatTime
 from appCommon.CommonStrings import kCommandResponse
 from appCommon.CommonStrings import kEmailResponse
 from appCommon.CommonStrings import kIftttResponse
-from appCommon.CommonStrings import kWebhookResponse
+from appCommon.CommonStrings import kWebhookResponse, kNtfyResponse
 from appCommon.CommonStrings import kPushResponse
 from appCommon.CommonStrings import kRecordResponse
 from appCommon.CommonStrings import kSearchViewDefaultRules
@@ -94,6 +94,8 @@ _kResponseBitmapMap = {
     kIftttResponse :    ("frontEnd/bmps/Response_Email_Enabled.png",
                          "frontEnd/bmps/Response_Email_Disabled.png"),
     kWebhookResponse :  ("frontEnd/bmps/Response_Email_Enabled.png",
+                         "frontEnd/bmps/Response_Email_Disabled.png"),
+    kNtfyResponse :     ("frontEnd/bmps/Response_Email_Enabled.png",
                          "frontEnd/bmps/Response_Email_Disabled.png"),
     kPushResponse :    ("frontEnd/bmps/Response_Email_Enabled.png",
                         "frontEnd/bmps/Response_Email_Disabled.png"),

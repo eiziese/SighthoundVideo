@@ -105,7 +105,7 @@ from appCommon.CommonStrings import kEmailResponse, kRecordResponse
 from appCommon.CommonStrings import kSoundResponse, kCommandResponse
 from appCommon.CommonStrings import kFtpResponse, kPushResponse
 from appCommon.CommonStrings import kIftttResponse
-from appCommon.CommonStrings import kWebhookResponse
+from appCommon.CommonStrings import kWebhookResponse, kNtfyResponse
 from appCommon.CommonStrings import kFtpProtocol
 from appCommon.CommonStrings import kLocalExportProtocol
 from appCommon.CommonStrings import kLocalExportResponse
@@ -165,6 +165,7 @@ from .ResponseDbManager import ResponseDbManager
 from .responses.CommandResponse import CommandResponse
 from .responses.EmailResponse import EmailResponse
 from .responses.WebhookResponse import WebhookResponse
+from .responses.NtfyResponse import NtfyResponse
 from .responses.PushResponse import PushResponse
 from .responses.IftttResponse import IftttResponse
 from .responses.RecordResponse import RecordResponse
@@ -1489,16 +1490,17 @@ class BackEndApp(object):
                                                self._childProcQueue,
                                                self._responseRunnerQueue,
                                                config))
-            elif responseName == kPushResponse and paid:
-                startOffset, stopOffset = usableQuery.getClipLengthOffsets()
-                responses.append(PushResponse(camLoc, query.getName(),
-                            usableQuery.shouldCombineClips(),
-                            startOffset, stopOffset, self._responseRunnerQueue))
-            elif responseName == kIftttResponse and paid:
-                startOffset, stopOffset = usableQuery.getClipLengthOffsets()
-                responses.append(IftttResponse(camLoc, query.getName(),
-                            usableQuery.shouldCombineClips(),
-                            startOffset, stopOffset, self._responseRunnerQueue))
+            elif responseName in (kPushResponse, kIftttResponse):
+                # Sighthound's mobile push gateway and IFTTT service have been
+                # shut down (their hosts no longer resolve), so these can never
+                # be delivered.  Rules from older versions may still have them
+                # enabled; skip them rather than retrying forever.
+                pass
+            elif responseName == kNtfyResponse:
+                if config.get('ntfyTopic'):
+                    responses.append(NtfyResponse(query.getName(), camLoc,
+                                                  self._responseRunnerQueue,
+                                                  config))
             elif responseName == kWebhookResponse and paid:
                 responses.append(WebhookResponse(query.getName(), camLoc,
                                                self._responseRunnerQueue,

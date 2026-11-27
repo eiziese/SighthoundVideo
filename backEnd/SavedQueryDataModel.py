@@ -57,6 +57,7 @@ from appCommon.CommonStrings import kFtpResponse
 from appCommon.CommonStrings import kPushResponse
 from appCommon.CommonStrings import kIftttResponse
 from appCommon.CommonStrings import kWebhookResponse
+from appCommon.CommonStrings import kNtfyResponse, kDefaultNtfyServer
 from appCommon.CommonStrings import kLocalExportResponse
 from appCommon.CommonStrings import kDefaultPreRecord
 from appCommon.CommonStrings import kTargetSettingToLabel
@@ -123,6 +124,13 @@ kDefaultResponseList = [
         'webhookUri': '',
         'webhookContentType': 'text/plain',
         'webhookContent': '',
+    }),
+    # NOTE: New entries must go at the end; __setstate__ appends missing
+    # defaults to rules saved by older versions.
+    (kNtfyResponse, {
+        'isEnabled':  False,
+        'ntfyServer': kDefaultNtfyServer,
+        'ntfyTopic':  '',
     }),
 ]
 

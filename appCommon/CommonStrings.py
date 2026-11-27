@@ -234,6 +234,11 @@ kLocalExportResponse = "LocalExportResponse"
 kPushResponse = "PushResponse"
 kIftttResponse = "IftttResponse"
 kWebhookResponse = "WebhookResponse"
+# Phone alerts through an ntfy server (https://ntfy.sh, or self-hosted).
+# Replaces kPushResponse/kIftttResponse, whose Sighthound cloud services
+# (push2.sighthound.com, ifttt.sighthound.com) no longer exist.
+kNtfyResponse = "NtfyResponse"
+kDefaultNtfyServer = "https://ntfy.sh"
 
 # Various 'protocols' that the SendClipResponse knows about
 kFtpProtocol = 'ftp'
