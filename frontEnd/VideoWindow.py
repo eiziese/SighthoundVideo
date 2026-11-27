@@ -1205,7 +1205,7 @@ class VideoWindow(wx.Control):
             x -= (xAdjust * extraHeight)
             y -= extraHeight
 
-        return (rotBmp, x, y)
+        return (rotBmp, int(x), int(y))
 
 
     ###########################################################

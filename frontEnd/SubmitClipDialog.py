@@ -38,6 +38,7 @@
 
 
 import wx
+import wx.html
 import webbrowser
 
 from vitaToolbox.wx.TextCtrlUtils import addTextCtrlAccelerators

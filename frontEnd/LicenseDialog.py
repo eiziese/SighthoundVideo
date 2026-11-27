@@ -111,7 +111,7 @@ _kHeaderBackgroundA = (236, 236, 236)
 _kHeaderBackgroundB = (255, 255, 255)
 _kSelectionBackground = (60, 119, 212)
 
-_kLicenseListMinSize = (_kAvailableOffset+_kAvailableWidth+20, _kItemHeight*7.5)
+_kLicenseListMinSize = (_kAvailableOffset+_kAvailableWidth+20, int(_kItemHeight*7.5))
 
 # Main dialog strings
 _kTitle = "License Information"

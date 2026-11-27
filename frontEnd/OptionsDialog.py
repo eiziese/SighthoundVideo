@@ -44,6 +44,7 @@ from socketserver import TCPServer, BaseRequestHandler
 
 # Common 3rd-party imports...
 import wx
+import wx.adv
 
 # Local imports...
 from appCommon.CommonStrings import kVideoFolder

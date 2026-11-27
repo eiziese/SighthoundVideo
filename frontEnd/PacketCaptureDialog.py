@@ -45,6 +45,7 @@ import zipfile
 
 # Common 3rd-party imports...
 import wx
+import wx.adv
 
 # Toolbox imports...
 from vitaToolbox.wx.FontUtils import adjustPointSize

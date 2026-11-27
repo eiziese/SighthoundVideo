@@ -42,6 +42,7 @@ import sys
 
 # Common 3rd-party imports...
 import wx
+import wx.adv
 
 # Toolbox imports...
 from vitaToolbox.wx.BackgroundStyleUtils import kBackgroundStyle

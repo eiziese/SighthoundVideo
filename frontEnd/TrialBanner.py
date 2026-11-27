@@ -44,6 +44,7 @@ import webbrowser
 
 # Common 3rd-party imports...
 import wx
+import wx.adv
 
 # Toolbox imports...
 from vitaToolbox.wx.FixedGenBitmapButton import FixedGenBitmapButton

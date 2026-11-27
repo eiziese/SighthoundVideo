@@ -47,6 +47,7 @@ import json
 
 # Common 3rd-party imports...
 import wx
+import wx.adv
 
 # Toolbox imports...
 from vitaToolbox.loggingUtils.LoggingUtils import getLogger

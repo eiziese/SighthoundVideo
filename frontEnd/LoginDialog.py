@@ -43,6 +43,7 @@ import re
 
 # Common 3rd-party imports...
 import wx
+import wx.adv
 
 # Local imports...
 from appCommon.LicenseUtils import kNoValueToken

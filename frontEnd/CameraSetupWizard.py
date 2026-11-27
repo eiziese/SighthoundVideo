@@ -5541,7 +5541,7 @@ class _TestScreen(_BasePage):
         vSizer = wx.BoxSizer(wx.VERTICAL)
         vSizer.Add(nextText, 0, wx.TOP, 2*_kPaddingSize)
         vSizer.Add(self._videoWindow, 0, wx.ALIGN_CENTER | wx.TOP | wx.BOTTOM,
-                   1.5*_kPaddingSize)
+                   (3*_kPaddingSize)//2)
         hSizer = wx.BoxSizer(wx.HORIZONTAL)
         hSizer.Add(viewText, 0, wx.ALIGN_CENTER_VERTICAL)
         hSizer.Add(self._viewLink, 0, wx.ALIGN_CENTER_VERTICAL)

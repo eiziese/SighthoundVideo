@@ -49,6 +49,7 @@ from PIL import Image
 
 # Common 3rd-party imports...
 import wx
+import wx.adv
 
 # Toolbox imports...
 from vitaToolbox.mvc.AbstractModel import AbstractModel

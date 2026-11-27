@@ -112,7 +112,7 @@ def adjustPointSize(win, multiplier):
     @param  multiplier  The amount to adjust by.
     """
     font = win.GetFont()
-    font.SetPointSize(font.GetPointSize()*multiplier)
+    font.SetPointSize(int(round(font.GetPointSize()*multiplier)))
     win.SetFont(font)
 
 
@@ -150,7 +150,7 @@ def growTitleText(win, multiplier=1.5):
     @param  multiplier  The multiplier to increase the size by
     """
     font = win.GetFont()
-    font.SetPointSize(font.GetPointSize()*multiplier)
+    font.SetPointSize(int(round(font.GetPointSize()*multiplier)))
     if font.GetPointSize() < 14:
         font.SetWeight(wx.FONTWEIGHT_BOLD)
     win.SetFont(font)
