@@ -48,7 +48,8 @@ import os, glob
 import sys
 import time
 import collections
-import io, PIL, random, cgi, traceback, re, threading
+import io, PIL, random, traceback, re, threading
+import urllib.parse
 
 # Toolbox imports...
 from vitaToolbox.loggingUtils.LoggingUtils import getLogger
@@ -1027,7 +1028,7 @@ class CameraCapture(object):
         @param  startResponse  The WSGI response sender.
         """
         queryStr = environ.get('QUERY_STRING', '')
-        query = cgi.parse_qs(queryStr)
+        query = urllib.parse.parse_qs(queryStr)
         paramsWidth  = query.get(_kWsgiParamWidth , [_kWsgiParamWidthDefault])
         paramsHeight = query.get(_kWsgiParamHeight, [_kWsgiParamHeightDefault])
         width  = int(paramsWidth [0])

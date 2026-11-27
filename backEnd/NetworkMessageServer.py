@@ -54,7 +54,7 @@ import time
 from socketserver import TCPServer, BaseRequestHandler
 import urllib.request, urllib.parse, urllib.error
 import xmlrpc.client
-import sys, threading, random, string, cgi, uuid, traceback
+import sys, threading, random, string, uuid, traceback
 
 from xmlrpc.server import SimpleXMLRPCRequestHandler
 
@@ -3163,7 +3163,7 @@ class NetworkMessageServer(object):
             if not success:
                 return False, data
 
-            data = cgi.parse_qs(data)
+            data = urllib.parse.parse_qs(data if isinstance(data, str) else data.decode("utf-8"))
             guids = data.get('guid', None);
             if guids is None or 1 != len(guids):
                 return False, "gateway did not return (a single) GUID!?"
