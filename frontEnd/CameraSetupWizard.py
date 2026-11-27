@@ -5772,7 +5772,7 @@ class _TestScreen(_BasePage):
             if self._mmap is not None:
                 # In case old files are stuck around we wait until we actually
                 # witness the frame number change before displaying any images.
-                header = str(self._mmap[:kTestLiveHeaderSize])
+                header = self._mmap[:kTestLiveHeaderSize].decode('latin-1')
                 headerNum = int(header[0])
                 if self._lastFrame == -1:
                     self._lastFrame = headerNum

@@ -225,7 +225,7 @@ class TestStream(object):
                                                             frame.buffer.value)
             header = "%d%4d%4d\n" % (self._sharedFrameCounter, frame.width,
                                    frame.height)
-            self._mmap.write(header + dataArr.raw)
+            self._mmap.write(header.encode('ascii') + dataArr.raw)
             self._sharedFrameCounter = (self._sharedFrameCounter+1) % 10
 
         return True
@@ -250,7 +250,7 @@ class TestStream(object):
             f = open(filename, 'w+b')
 
         f.seek(0)
-        f.write('\x00'*size)
+        f.write(b'\x00'*size)
         # OSX requires a flush
         f.flush()
         try:
@@ -267,7 +267,7 @@ class TestStream(object):
 
         # Write 'black' to the file to mark it as no longer valid.
         self._mmap.seek(0)
-        self._mmap.write('\x00'*self._mmap.size())
+        self._mmap.write(b'\x00'*self._mmap.size())
         self._mmap.close()
         self._mmap = None
 

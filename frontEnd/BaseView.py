@@ -216,7 +216,7 @@ class BaseMonitorView(BaseView):
 
         # Once we have a mmap we are an 'open camera' once the mmap actually
         # contains valid data.
-        header = str(self._mmaps[cameraLocation][:kLiveHeaderSize])
+        header = self._mmaps[cameraLocation][:kLiveHeaderSize].decode('latin-1')
         opened = header != '\x00' * kLiveHeaderSize
         if not opened:
             # We open the file but if before valid data is placed in it the
@@ -333,7 +333,7 @@ class BaseMonitorView(BaseView):
         try:
             # Get the header and the bitmap data.
             mmap = self._mmaps[cameraLocation]
-            header = str(mmap[:kLiveHeaderSize])
+            header = mmap[:kLiveHeaderSize].decode('latin-1')
             # Notice that the bitmap data also includes the footer and the
             # slack region videolib is adding.
             bmpData = mmap[kLiveHeaderSize:]
@@ -357,7 +357,7 @@ class BaseMonitorView(BaseView):
                 # Try to get to the footer data. If it doesn't exist we better
                 # tell the caller to give up on this memory map right away.
                 footerOfs = kLiveHeaderSize + imgSize
-                footer = str(mmap[footerOfs:footerOfs + 8])
+                footer = mmap[footerOfs:footerOfs + 8].decode('latin-1')
                 if len(footer) != 8:
                     self._incMMapAccessStat(cameraLocation, "noFooter")
                     return (None, 0, 0, None, 0, 0)
