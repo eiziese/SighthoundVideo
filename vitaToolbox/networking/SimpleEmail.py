@@ -202,11 +202,10 @@ def sendSimpleEmail(message, fromAddr, toAddrs, subject, #PYCHECKER OK: Too many
                       _kOpeningConnection[1] % (host, port))
     if not isOk: return
 
-    oldStderr = smtplib.stderr
+    # Python 2's smtplib grabbed a pointer to stderr on load, so we used to
+    # point smtplib.stderr at the current sys.stderr here.  Python 3's smtplib
+    # looks up sys.stderr each time it prints and has no such attribute.
     try:
-        # smtplib grabs a pointer to stderr on load; make sure it's up to date
-        # in case our client overrode sys.stderr...
-        smtplib.stderr = sys.stderr
 
         if encryption == kEncryptionSsl:
             try:
@@ -306,7 +305,7 @@ def sendSimpleEmail(message, fromAddr, toAddrs, subject, #PYCHECKER OK: Too many
 
         server.quit()
     finally:
-        smtplib.stderr = oldStderr
+        pass
 
 
 ##############################################################################
