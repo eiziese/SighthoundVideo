@@ -775,9 +775,13 @@ class _QueuedObjId(object):
 
     _idToQueuedObj = {}
     _idNum = -1
-    _idLastPurgeTime = time.time()
-    _idPurgeInterval = 30       # purge old IDs every 30s
-    _idPurgeTimeout = 5*60      # ID is old after it hasn't been seen for 5 minutes
+    # NOTE: purgeOldIds() is called with frame timestamps in milliseconds, so
+    # these are in milliseconds too.  They used to be in seconds, which purged
+    # objects that hadn't been seen for just 0.3s and then failed lookups
+    # ("Id ... does not exist") when later frames referenced them.
+    _idLastPurgeTime = 0
+    _idPurgeInterval = 30*1000      # purge old IDs every 30s
+    _idPurgeTimeout = 5*60*1000     # ID is old after it hasn't been seen for 5 minutes
     _minDetectionEvents = 3
     _maxDetectionEvents = 8
 
