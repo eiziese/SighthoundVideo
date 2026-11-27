@@ -2248,7 +2248,8 @@ class BackEndApp(object):
 
                 # Update if the rule is currently schedule or not if necessary.
                 curScheduled = False
-                if ms/1000 > schedChange:
+                # (Python 2 treated None as smaller than any number.)
+                if schedChange is None or ms/1000 > schedChange:
                     curScheduled, nextSchedChange = rule.getScheduleInfo()
                     self._ruleDicts[cameraLocation][ruleName] = \
                         (rule, curScheduled, nextSchedChange, query, responses)
