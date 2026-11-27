@@ -1509,7 +1509,7 @@ class FrontEndFrame(wx.Frame):
 
         if not authError:
             try:
-                if self._backEndClient.getLoginStatus()[kLoginStatusLastUser]:
+                if self._backEndClient.getLoginStatus().get(kLoginStatusLastUser):
                     # If the user has at one point logged in previously and we aren't
                     # prompting for auth due to an auth error, return.
                     return

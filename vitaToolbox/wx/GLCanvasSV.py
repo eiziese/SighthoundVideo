@@ -77,6 +77,9 @@ def getGLAttribute(attr):
         res = gl.glGetString( attr )
         if res is None:
             res = '(none)'
+        elif isinstance(res, bytes):
+            # PyOpenGL returns bytes under Python 3.
+            res = res.decode('utf-8', 'replace')
     except:
         res = '(none)'
         getLogger(kFrontEndLogName).exception("Failed to retrieve " + str(attr))

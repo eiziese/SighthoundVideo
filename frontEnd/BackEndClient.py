@@ -1193,7 +1193,9 @@ class BackEndClient(object):
                             kLoginStatusLastUser, kLoginStatusMachineId and
                             kLoginStatusToken.
         """
-        result = self.memstoreGet(kMemStoreLicenseLoginStatus)[0]
+        item = self.memstoreGet(kMemStoreLicenseLoginStatus)
+        # The open source license manager never publishes a login status.
+        result = item[0] if item else {}
         if kLoginStatusToken in result:
             token = result[kLoginStatusToken]
             if token:

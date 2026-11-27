@@ -112,7 +112,7 @@ class HttpClient(object):
                 path += "?" + u.query
             if u.username and u.password:
                 cred = "%s:%s" % (u.username, u.password)
-                auth = base64.b64encode(cred).decode("ISO-8859-1")
+                auth = base64.b64encode(cred.encode("utf-8")).decode("ISO-8859-1")
                 headers['Authorization'] = 'Basic %s' % auth
             method = method.upper()
             self._logger.info("sending %s request to %s ..." % (method, url))

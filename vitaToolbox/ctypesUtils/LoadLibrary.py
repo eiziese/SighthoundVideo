@@ -69,8 +69,33 @@ def _findOnPath(fileName):
         if folder:
             candidate = os.path.join(folder, fileName)
             if os.path.isfile(candidate):
+                _addDllDirectory(folder)
                 return os.path.abspath(candidate)
     return fileName
+
+
+_addedDllDirs = set()
+_dllDirHandles = []
+
+def _addDllDirectory(folder):
+    """Let the native libraries in folder find each other.
+
+    Python 3.8+ restricts the DLL search path for the whole process (PATH is
+    no longer searched), which also affects DLLs that our native libraries
+    load themselves, such as videolib's ffmpeg DLLs or the pipeline nodes.
+    The frozen app keeps everything next to the exe, which is still searched;
+    running from source we have to add the folder explicitly.
+
+    @param  folder  A folder with native libraries.
+    """
+    folder = os.path.abspath(folder)
+    if folder in _addedDllDirs or not hasattr(os, 'add_dll_directory'):
+        return
+    _addedDllDirs.add(folder)
+    try:
+        _dllDirHandles.append(os.add_dll_directory(folder))
+    except OSError:
+        pass
 
 
 def _LoadLibrary(pathParam, libName):

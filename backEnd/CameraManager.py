@@ -124,7 +124,7 @@ class CameraManager(object):
 
         @param  path  Path to the file to open.
         """
-        f = open(path, "r")
+        f = open(path, "rb")
         data = f.read()
         f.close()
         self.load(data)

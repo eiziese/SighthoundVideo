@@ -184,7 +184,7 @@ class LoginDialog(wx.Dialog):
 
             userLabel = wx.StaticText(self, -1, _kEmailLabel)
             self._userField = wx.TextCtrl(self, -1, size=(_kTextFieldWidth, -1))
-            user = backEndClient.getLoginStatus()[kLoginStatusLastUser]
+            user = backEndClient.getLoginStatus().get(kLoginStatusLastUser)
             if user:
                 self._userField.SetValue(user)
             passLabel = wx.StaticText(self, -1, _kPasswordLabel)

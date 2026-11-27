@@ -276,7 +276,7 @@ class TimedCursor(sql.Cursor):
 
         try:
             # Call the original...
-            result = next(super(TimedCursor, self))
+            result = super(TimedCursor, self).__next__()
         except StopIteration:
             # If fetchone is returning None, then we must be done fetching.  See
             # how long since execute finished...

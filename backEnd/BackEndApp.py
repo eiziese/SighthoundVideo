@@ -3540,7 +3540,9 @@ __callbackFunc = registerForForcedQuitEvents(_forcedQuitCallback) #PYCHECKER OK:
 def main(userDataDir, *otherArgs):
     global _app
 
-    userDataDir = os.path.expanduser(userDataDir.decode('utf-8'))
+    if isinstance(userDataDir, bytes):
+        userDataDir = userDataDir.decode('utf-8')
+    userDataDir = os.path.expanduser(userDataDir)
     wantQuit = False
 
     # We want to continually launch the app unless it explicitly terminated.
@@ -3567,7 +3569,7 @@ def main(userDataDir, *otherArgs):
             # We always want the back end to restart, so ignore any exceptions.
             getLogger(_kLogName, None, _kLogSize).error("Unhandled exception in cleanup", exc_info=True)
 
-        sys.exc_clear()
+        # (sys.exc_clear() is gone in Python 3; exception state is cleared automatically.)
         _app = None
 
     # make sure logging and all of its resources get closed properly

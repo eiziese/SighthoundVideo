@@ -206,7 +206,7 @@ class QueuedDataManagerCloud(ObjectCollector):
     def terminate(self):
         if self._httpClient is not None:
             self._logger.debug("Destroying HTTP client")
-            if self._httpClient.isAlive():
+            if self._httpClient.is_alive():
                 while self._outstandingDetectionRequests > 0:
                     self._logger.debug("Destroying HTTP client - waiting for " + str(self._outstandingDetectionRequests) + " pending results")
                     self._processDetections()

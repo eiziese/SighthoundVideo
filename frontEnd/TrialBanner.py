@@ -233,8 +233,8 @@ def getAccountAndToken(backEndClient):
     @return accountId      A url escaped account id.
     @return machineId      A url escaped machine id.
     """
-    machineId = backEndClient.getLoginStatus()[kLoginStatusMachineId]
-    accountId = backEndClient.getLoginStatus()[kLoginStatusAccountId]
+    machineId = backEndClient.getLoginStatus().get(kLoginStatusMachineId)
+    accountId = backEndClient.getLoginStatus().get(kLoginStatusAccountId)
 
     if not machineId or not accountId:
         return ("", "")

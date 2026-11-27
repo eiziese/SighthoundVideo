@@ -861,7 +861,7 @@ class _BasePage(wxWizard.WizardPageSimple):
         headerSizer = wx.BoxSizer(wx.VERTICAL)
         headerSizer.Add(headerTitle, 1, wx.EXPAND | wx.LEFT | wx.TOP |
                         wx.BOTTOM, 2*_kPaddingSize)
-        headerSizer.Add(wx.StaticLine(self, -1), 0, wx.EXPAND)
+        headerSizer.Add(wx.StaticLine(headerPanel, -1), 0, wx.EXPAND)
         headerPanel.SetSizer(headerSizer)
 
         footerSizer = wx.BoxSizer(wx.HORIZONTAL)

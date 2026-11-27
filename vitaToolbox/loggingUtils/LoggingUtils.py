@@ -453,7 +453,9 @@ class VitaLogger(logging.Logger):
                     os.makedirs(self._logDirectory)
 
                 # Make the disk handler
-                logName = self._logName.decode("utf-8")
+                logName = self._logName
+                if isinstance(logName, bytes):
+                    logName = logName.decode("utf-8")
                 logPath = os.path.join(self._logDirectory, logName)
                 self._diskHandler = _VitaRotatingFileHandler(
                     logPath, maxBytes=self._logSize,

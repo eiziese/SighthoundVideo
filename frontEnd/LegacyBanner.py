@@ -119,7 +119,7 @@ class LegacyBanner(wx.Panel):
         else:
             self._textCtrl.SetLabel(_kWarningPaidText)
 
-        if self._backEndClient.getLoginStatus()[kLoginStatusLastUser]:
+        if self._backEndClient.getLoginStatus().get(kLoginStatusLastUser):
             self._signinLink.Hide()
             self._licensesLink.Show()
             if license[kEditionField] == kStarterEdition:
