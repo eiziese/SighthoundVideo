@@ -227,7 +227,7 @@ def convertWxBitmapToPil(bitmap):
 
     size = tuple(bitmap.GetSize())
     try:
-        buf = size[0]*size[1]*3*"\x00"
+        buf = bytearray(size[0]*size[1]*3)
         bitmap.CopyToBuffer(buf)
     except:
         del buf
@@ -272,6 +272,22 @@ def convertNumpyToWxBitmap(a):
 
 
 ##############################################################################
+def _frameBuffer(frame, size):
+    """Get a zero-copy buffer over a native video frame's pixel data.
+
+    Python 2 used ctypes.pythonapi.PyBuffer_FromMemory for this, which no
+    longer exists in Python 3.  A ctypes array mapped onto the same address
+    supports the buffer protocol, so numpy, PIL and wx can all read it.  As
+    before, the caller must keep the frame alive while the buffer is used.
+
+    @param  frame  A ClipFrame / StreamFrame with a c_void_p .buffer.
+    @param  size   Number of bytes.
+    @return buff   A ctypes c_ubyte array over the frame's memory.
+    """
+    return (ctypes.c_ubyte * size).from_address(frame.buffer.value)
+
+
+##############################################################################
 def convertClipFrameToWxBitmap(frame):
     """Convert the passed in RGB ClipFrame into a Bitmap.
 
@@ -280,11 +296,9 @@ def convertClipFrameToWxBitmap(frame):
     """
     needWx()
 
-    buffer_from_memory = ctypes.pythonapi.PyBuffer_FromMemory
-    buffer_from_memory.restype = ctypes.py_object
 
     buffSize = frame.width*frame.height*3
-    buff = buffer_from_memory(frame.buffer, buffSize)
+    buff = _frameBuffer(frame, buffSize)
     bitmap = wx.Bitmap.FromBuffer(frame.width, frame.height, buff)
     return bitmap
 
@@ -303,11 +317,9 @@ def convertClipFrameToNumpy(frame):
         """
     needNumpy()
 
-    buffer_from_memory = ctypes.pythonapi.PyBuffer_FromMemory
-    buffer_from_memory.restype = ctypes.py_object
 
     buffSize = numpy.dtype(numpy.uint8).itemsize*frame.width*frame.height*3
-    buff = buffer_from_memory(frame.buffer, buffSize)
+    buff = _frameBuffer(frame, buffSize)
 
     # Create a "pythonic" ndarray sublcass that allows us to add additional
     # parameters since numpy.ndarray does not.
@@ -331,12 +343,7 @@ def convertClipFrameToBuffer( frame ):
         @return buffer PyBuffer_FromMemory
         """
 
-    print( 'make buffer_from_memory' )
-    buffer_from_memory          = ctypes.pythonapi.PyBuffer_FromMemory
-    buffer_from_memory.restype  = ctypes.py_object
-    print( 'use buffer_from_memory' )
-    buff                        = buffer_from_memory( frame.buffer,
-                                                      1 * frame.width * frame.height * 3 )
+    buff                        = _frameBuffer(frame, 1 * frame.width * frame.height * 3 )
                                                       #numpy.dtype(numpy.uint8).itemsize*frame.width*frame.height*3)
     return buff
 
@@ -349,10 +356,7 @@ def convertClipFrameToPIL( frame ):
         """
     needImage()
 
-    buffer_from_memory          = ctypes.pythonapi.PyBuffer_FromMemory
-    buffer_from_memory.restype  = ctypes.py_object
-    buff                        = buffer_from_memory( frame.buffer,
-                                                      1 * frame.width * frame.height * 3 )
+    buff                        = _frameBuffer(frame, 1 * frame.width * frame.height * 3 )
     pilImage = Image.frombuffer('RGB', (frame.width, frame.height), buff, 'raw', 'RGB', 0, 1)
 
     return pilImage
