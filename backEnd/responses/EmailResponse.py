@@ -154,7 +154,7 @@ class EmailResponse(BaseResponse):
                            emailTime > 0
             if shouldEmail:
                 # print "Going to email %d" % objId
-                toEmailList.append( (objId, firstMs if emailTime is 0 else emailTime, lastMs) )
+                toEmailList.append( (objId, firstMs if emailTime == 0 else emailTime, lastMs) )
             else:
                 # print "Not emailing %d - diff=%d, lastEmail at %d" % (objId, ms-firstMs, emailTime)
                 pass

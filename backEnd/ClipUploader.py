@@ -49,6 +49,7 @@ from .ClipManager import ClipManager
 from .DataManager import DataManager
 
 from appCommon.hostedServices.FileUploader import FileUploader
+from appCommon.CommonStrings import kVersionString
 
 from vitaToolbox.sysUtils.FileUtils import safeRemove
 from vitaToolbox.networking.RequestsUtils import fixupCacertLocation, cacertLocation

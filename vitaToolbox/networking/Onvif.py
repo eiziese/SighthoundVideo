@@ -1395,13 +1395,13 @@ class OnvifDevicePoll(object):
         # Check if the device gave us an error code.
         faultCode = _parseFaultCode(msg, self._logger)
         if faultCode == kFaultSubcodeNotAuthorized:
-            logger.error("Incorrect username or password!")
+            self._logger.error("Incorrect username or password!")
             # and thus authentication is negated
             self.authenticated = False
         elif faultCode is not None:
-            logger.error("Fault code received: %s" % faultCode)
+            self._logger.error("Fault code received: %s" % faultCode)
 
-        if failtCode is not None:
+        if faultCode is not None:
             self.lastFailureReason = faultCode
 
     ###########################################################

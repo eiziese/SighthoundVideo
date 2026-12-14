@@ -865,7 +865,7 @@ class CameraCapture(object):
 
                 # Clear out the file...
                 f.seek(0)
-                f.write('\x00'*fileSize)
+                f.write(b'\x00'*fileSize)
 
                 # Close it up...
                 f.close()

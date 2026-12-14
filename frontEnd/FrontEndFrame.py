@@ -1244,7 +1244,7 @@ class FrontEndFrame(wx.Frame):
         elif menuId == self._searchViewMenuId:
             self._switchView(self._searchView)
         else:
-            assert False, "Unknown view %d" % selection
+            assert False, "Unknown view %d" % menuId
 
 
     ############################################################
@@ -1264,7 +1264,7 @@ class FrontEndFrame(wx.Frame):
         elif newView == self._searchView:
             self._viewControl.setSelection(2)
         else:
-            assert False, "Unknown view %d" % selection
+            assert False, "Unknown view %s" % newView
 
         menu = self.GetMenuBar()
         menu.Enable(self._monitorViewMenuId, newView != self._monitorView)
