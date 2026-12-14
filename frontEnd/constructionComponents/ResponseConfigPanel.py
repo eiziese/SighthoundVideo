@@ -355,11 +355,11 @@ class NtfySetupDialog(wx.Dialog):
             style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER
         )
 
-        help = AutoWrapStaticText(self, -1,
+        help = wx.StaticText(self, -1,
             "Install the free ntfy app on your phone and subscribe to a "
             "topic. Anyone who knows the topic name can read your alerts, so "
             "pick something hard to guess.")
-        help.SetMinSize((360, -1))
+        help.Wrap(360)
         link = wx.adv.HyperlinkCtrl(self, wx.ID_ANY, "About ntfy",
                                     "https://ntfy.sh")
         setHyperlinkColors(link)
