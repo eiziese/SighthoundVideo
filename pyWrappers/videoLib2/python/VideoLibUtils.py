@@ -103,6 +103,19 @@ def GetVideoLibLogLevels():
 
 
 ##############################################################################
+def SetVideoLibDecoderDevice(device):
+    """Pick the decoder videolib uses in this process.
+
+    @param  device  'auto', 'none' (software), or a device name from
+                    StreamReader.getHardwareDevicesList(), e.g. 'cuda'.
+    @return result  videolib's return code (0 on success).
+    """
+    _videoLib.videolib_set_hw_device.argtypes = [c_utf8_p]
+    _videoLib.videolib_set_hw_device.restype = c_int
+    return _videoLib.videolib_set_hw_device(device)
+
+
+##############################################################################
 def GetVideolibModulesList():
     _videoLib.get_module_names.argtypes = []
     _videoLib.get_module_names.restype = POINTER(c_char_p)

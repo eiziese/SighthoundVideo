@@ -655,6 +655,11 @@ class _CalendarPopup(wx.Dialog):
     ###########################################################
     def _updateMonth(self, disableAll=False):
         """Update all the buttons to match self._firstOfMonth"""
+        # This also runs from a wx.CallLater; if the popup was closed before
+        # then, the window is gone (wxPython raises on any call to it).
+        if not self:
+            return
+
         # Show a wait cursor as this can sometimes be slow.
         # Only do this on windows as the mac wait cursor looks terrible
         # and winds up being replaced by the beachball after a second or

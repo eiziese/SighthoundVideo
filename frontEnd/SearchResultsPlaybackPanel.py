@@ -1226,7 +1226,7 @@ class SearchResultsPlaybackPanel(BorderImagePanel):
 
     ###########################################################
     def _startTimer(self, delayTime):
-        self._playTimer.Start(delayTime, True)
+        self._playTimer.Start(max(1, int(delayTime)), True)
         self._expectedTimerTime = time.time()*1000 + delayTime
         return True
 

@@ -995,6 +995,18 @@ def main():
     logger.grabStdStreams()
 
 
+    # Decode recorded clips in software in the UI.  With hardware decoding
+    # (CUDA/D3D11/DXVA2 on Windows), videolib's get_frame_at() fails for any
+    # seek past the first few seconds of a clip, so Search playback shows a
+    # black picture.  This is in the native library (the Python 2 build's
+    # DLLs behave the same); live view and recording run in the back end and
+    # keep using the configured hardware decoder.
+    try:
+        from videoLib2.python.VideoLibUtils import SetVideoLibDecoderDevice
+        SetVideoLibDecoderDevice('none')
+    except Exception:
+        logger.warning("Couldn't select software decoding", exc_info=True)
+
     # If OnInit() returns false, the app will automatically exit.
     app = FrontEndApp(logger)
 
