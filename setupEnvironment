@@ -123,11 +123,10 @@ if [ -z "$_se_ALREADYRAN" ]; then
     export XNATDIR="$_se_LIBDIR""/xnat"
     export LAUNCHDIR="$_se_LIBDIR""/launch"
     export OBJC_DISABLE_INITIALIZE_FORK_SAFETY=YES
-    if [ `uname` = "Darwin" ]; then
-      PYMODULES_DIR1=${SV3RDPARTYDIR}/lib/python2.7/site-packages
-    else
-      PYMODULES_DIR1=`cygpath -w ${SV3RDPARTYDIR}/lib/python2.7/site-packages`
-    fi
+    # Python 3 wrappers for the native libraries (videoLib2, SIOWrapper,
+    # svsentry).  libs.tgz still carries the old Python 2 copies under
+    # lib/python2.7/site-packages; those must NOT be on the path.
+    PYMODULES_DIR1="$_se_LIBDIR""/pyWrappers"
 
 
     # Setup PYTHONPATH to include anything we need.  Since python is the
@@ -137,7 +136,7 @@ if [ -z "$_se_ALREADYRAN" ]; then
     echo PYTHONPATH=$PYTHONPATH
     echo SVINSTALLDIR=$SVINSTALLDIR
     echo SV3RDPARTYDIR=$SV3RDPARTYDIR
-    python -c 'import sys; print sys.path'
+    python -c 'import sys; print(sys.path)'
     PYTHONPATH="${PYTHONPATH}${_se_PATHSEP}${SMARTVIDEODIR}"
     PYTHONPATH="${PYTHONPATH}${_se_PATHSEP}${XNATDIR}"
     PYTHONPATH="${PYTHONPATH}${_se_PATHSEP}${LAUNCHDIR}"

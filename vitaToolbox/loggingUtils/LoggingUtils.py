@@ -166,12 +166,14 @@ def setLogParams(lvlStr, maxSize, maxCount):
 
 ###########################################################
 def flushingStderrLogCB(lvl, s):
-    sys.stderr.write("%d: %s" % (lvl,s))
+    from vitaToolbox.ctypesUtils.CStr import fromCStr
+    sys.stderr.write("%d: %s" % (lvl,fromCStr(s)))
     sys.stderr.flush()
 
 ###########################################################
 def nonFlushingStderrLogCB(lvl, s):
-    sys.stderr.write("%d: %s" % (lvl,s))
+    from vitaToolbox.ctypesUtils.CStr import fromCStr
+    sys.stderr.write("%d: %s" % (lvl,fromCStr(s)))
 
 ###########################################################
 def getStderrLogCB():
@@ -247,9 +249,9 @@ def formatExceptionConcisely(exc_info):
     ...    fn1()
     >>> try:
     ...   fn2()
-    ... except Exception, e:
-    ...   print formatExceptionConcisely(sys.exc_info())
-    <type 'exceptions.Exception'>: Bogus - <doctest __main__.formatExceptionConcisely[2]>(2); <doctest __main__.formatExceptionConcisely[1]>(2); <doctest __main__.formatExceptionConcisely[0]>(2)
+    ... except Exception as e:
+    ...   print(formatExceptionConcisely(sys.exc_info()))
+    <class 'Exception'>: Bogus - <doctest __main__.formatExceptionConcisely[2]>(2); <doctest __main__.formatExceptionConcisely[1]>(2); <doctest __main__.formatExceptionConcisely[0]>(2)
 
     @param  exc_info  Info from sys.exc_info()
     @return s         String representation of the exception.
@@ -274,7 +276,7 @@ def formatStackConcisely():
     >>> def fn1():
     ...   tbStr = formatStackConcisely()
     ...   loc = tbStr.find('<doctest')
-    ...   print tbStr[loc:]
+    ...   print(tbStr[loc:])
     >>> def fn2():
     ...   fn1()
     >>> fn2()
@@ -365,8 +367,8 @@ class VitaLogger(logging.Logger):
 
         # Keep a pointer to a ctypes log function as a convenience to our
         # clients.
-        LOGFUNC = ctypes.CFUNCTYPE(None, ctypes.c_int, ctypes.c_char_p)
-        self._cLogFn = LOGFUNC(self.log)
+        from vitaToolbox.ctypesUtils.CStr import makeCLogFn
+        self._cLogFn = makeCLogFn(self.log)
 
 
     ###########################################################
@@ -405,7 +407,7 @@ class VitaLogger(logging.Logger):
         assert (self._diskHandler is None), \
                "Should turn off disk logging before setting log directory."
 
-        if type(logDirectory) == str:
+        if isinstance(logDirectory, bytes):
             logDirectory = logDirectory.decode('utf-8')
         self._logDirectory = logDirectory
 
@@ -451,7 +453,9 @@ class VitaLogger(logging.Logger):
                     os.makedirs(self._logDirectory)
 
                 # Make the disk handler
-                logName = self._logName.decode("utf-8")
+                logName = self._logName
+                if isinstance(logName, bytes):
+                    logName = logName.decode("utf-8")
                 logPath = os.path.join(self._logDirectory, logName)
                 self._diskHandler = _VitaRotatingFileHandler(
                     logPath, maxBytes=self._logSize,
@@ -530,7 +534,7 @@ class _FilterBlanks(logging.Filter):
         @param  record  The record to look at.
         @return isGood  True if we want to keep; False to filter.
         """
-        if isinstance(record.msg, basestring):
+        if isinstance(record.msg, str):
             record.msg = record.msg.rstrip()
         return record.msg != ""
 
@@ -778,40 +782,40 @@ def test_main(prefix=""):
     _kTestLogPath = os.path.join(_kTestLogDir, _kTestLog)
 
     if not wantLoopTest:
-        print prefix, "Deleting old log..."
+        print(prefix, "Deleting old log...")
         if os.path.exists(_kTestLogPath):
             os.unlink(_kTestLogPath)
-        print prefix, "...deleted"
+        print(prefix, "...deleted")
 
-    print prefix, "Creating logger w/ no directory and logging error/warning/info..."
-    print prefix, "...expect these to go to console."
+    print(prefix, "Creating logger w/ no directory and logging error/warning/info...")
+    print(prefix, "...expect these to go to console.")
     logger = getLogger(_kTestLog)
     logger.error(prefix + " test error")
     logger.warning(prefix + " test warning")
     logger.info(prefix + " test info")
 
-    print prefix, "Setting '%s' as directory and enabling..." % (_kTestLogDir)
-    print prefix, "...old logs should get flushed to log."
+    print(prefix, "Setting '%s' as directory and enabling..." % (_kTestLogDir))
+    print(prefix, "...old logs should get flushed to log.")
     logger.setLogDirectory(_kTestLogDir)
     logger.enableDiskLogging()
 
-    print prefix, "A few more logs; should go to disk not console"
+    print(prefix, "A few more logs; should go to disk not console")
     logger.error(prefix + " test error, disk only")
     logger.warning(prefix + " test warning, disk only")
     logger.info(prefix + " test info, disk only")
 
-    print prefix, "Disabling disk logging, then logging..."
-    print prefix, "...these should go to console"
+    print(prefix, "Disabling disk logging, then logging...")
+    print(prefix, "...these should go to console")
     logger.disableDiskLogging()
     logger.error(prefix + " test error 2")
     logger.warning(prefix + " test warning 2")
     logger.info(prefix + " test info 2")
 
-    print prefix, "Reenabling disk logging; that should flush previous to disk."
+    print(prefix, "Reenabling disk logging; that should flush previous to disk.")
     logger.enableDiskLogging()
 
     if wantLoopTest:
-        print prefix, "Logging every ~.1 seconds for 30 seconds"
+        print(prefix, "Logging every ~.1 seconds for 30 seconds")
         startTime = time.time()
         i = 0
         while (time.time() - startTime < 30):
@@ -819,15 +823,15 @@ def test_main(prefix=""):
             time.sleep(random.randint(5, 15) / 100.0)
             i += 1
 
-    print prefix, "Redirecting stderr and stdout; no more prints after this!"
+    print(prefix, "Redirecting stderr and stdout; no more prints after this!")
     logger.grabStdStreams()
 
-    print >>sys.stderr, "Here's a print to stderr"
-    print "Here's a print to stdout"
+    print("Here's a print to stderr", file=sys.stderr)
+    print("Here's a print to stdout")
 
     logger.disableDiskLogging()
-    print >>sys.stderr, "Disk logging is disabled, you should see this."
-    print "...and this (stdout)"
+    print("Disk logging is disabled, you should see this.", file=sys.stderr)
+    print("...and this (stdout)")
 
 
 
@@ -847,4 +851,5 @@ if __name__ == '__main__':
     if len(sys.argv) > 1 and sys.argv[1] == "test":
         _runTests()
     else:
-        print "Try calling with 'test' as the argument."
+        print("Try calling with 'test' as the argument.")
+

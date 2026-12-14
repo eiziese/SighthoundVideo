@@ -51,6 +51,7 @@ from appCommon.CommonStrings import kSoundResponse, kCommandResponse
 from appCommon.CommonStrings import kFtpResponse
 from appCommon.CommonStrings import kLocalExportResponse, kPushResponse
 from appCommon.CommonStrings import kIftttResponse, kWebhookResponse
+from appCommon.CommonStrings import kNtfyResponse
 
 # Constants...
 _kNumRowsToShow = 6
@@ -103,6 +104,7 @@ class LookForList(ListBoxWithIcons):
         self._bitmaps[kPushResponse] = self._bitmaps[kEmailResponse]
         self._bitmaps[kIftttResponse] = self._bitmaps[kEmailResponse]
         self._bitmaps[kWebhookResponse] = self._bitmaps[kEmailResponse]
+        self._bitmaps[kNtfyResponse] = self._bitmaps[kEmailResponse]
 
 
     ###########################################################
@@ -151,7 +153,7 @@ def test_main():
     """OB_REDACT
        Contains various self-test code.
     """
-    print "No test code"
+    print("No test code")
 
 
 ##############################################################################
@@ -159,4 +161,4 @@ if __name__ == '__main__':
     if len(sys.argv) > 1 and sys.argv[1] == "test":
         test_main()
     else:
-        print "Try calling with 'test' as the argument."
+        print("Try calling with 'test' as the argument.")

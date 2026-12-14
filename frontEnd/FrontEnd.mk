@@ -49,7 +49,7 @@ BACKEND_EXENAME            ?= Sighthound Agent
 WEBCAM_SERVER_EXENAME      ?= Sighthound USB
 
 CWD_UNIX                   := $(shell pwd)
-CWD                        := $(shell python -c 'import os; print os.path.abspath(".")' | sed 's/$$//g')
+CWD                        := $(shell python -c 'import os; print(os.path.abspath("."))' | sed 's/$$//g')
 
 # Setup build directories. Specifically, this is here for Windows, since msys
 # and Parallels don't want to play nicely together.  Msys is unable to run the

@@ -34,7 +34,7 @@
 #
 #*****************************************************************************
 
-import cPickle
+import pickle
 import ctypes
 import os
 import sys
@@ -56,11 +56,11 @@ def writeStringToFile(filename, strToWrite, logger=None):
     """
     objectFile = None
     try:
-        needMB = len(strToWrite)/_kMegabyte+1
+        needMB = len(strToWrite)//_kMegabyte+1
         if not checkFreeSpace(filename, needMB, 0, None):
             raise Exception("Not enough free disk space (" + str(needMB) +
                             ") to write " + ensureUtf8(filename))
-        objectFile = file(filename, 'w+')
+        objectFile = open(filename, 'wb+' if isinstance(strToWrite, bytes) else 'w+')
         if objectFile is None:
             raise Exception("Failed to open file at " + ensureUtf8(filename))
         objectFile.write(strToWrite)
@@ -83,8 +83,8 @@ def writeObjectToFile(filename, object, logger=None):
     @return                 True if successful, False if fails for whatever reason
     """
     try:
-        pickledObject = cPickle.dumps(object)
-        if not writeStringToFile(pickledObject):
+        pickledObject = pickle.dumps(object)
+        if not writeStringToFile(filename, pickledObject, logger):
             return False
     except:
         if logger is not None:

@@ -44,9 +44,6 @@ import ctypes
 from ctypes import c_ubyte, cast, POINTER
 
 
-# Not sure why this isn't the default for this function...
-ctypes.pythonapi.PyCObject_AsVoidPtr.argtypes = [ctypes.py_object]
-ctypes.pythonapi.PyCObject_AsVoidPtr.restype = ctypes.c_void_p
 
 # Common 3rd-party imports...
 
@@ -125,9 +122,11 @@ def getPilImaging(pilImg):
     @param  pilImg   The PIL image.
     @return imaging  The internal PIL imaging structure.
     """
-    imaging = ctypes.cast(ctypes.pythonapi.PyCObject_AsVoidPtr(pilImg.getim()),
-                          ctypes.POINTER(Imaging)                              )
-    return imaging
+    # This poked at PIL 1.x/Pillow 4 internals through PyCObject, which
+    # Python 3 doesn't have, and the Imaging struct layout above doesn't match
+    # current Pillow.  Nothing in the app calls it; use pilImg.tobytes() or
+    # numpy.asarray(pilImg) instead.
+    raise NotImplementedError("getPilImaging() isn't supported on Python 3")
 
 
 
@@ -160,7 +159,7 @@ def convertPilToNumpy(pilImage):
         # 0.0 to 1.0 range _and_ copy the data.
         # NOTE: I think this handles the stride automatically, unlike the
         # PIL one (?)
-        a = numpy.fromstring(pilImage.tobytes(), "B") / f255
+        a = numpy.frombuffer(pilImage.tobytes(), "B") / f255
 
         # Separate channels; all of this happens without copying...
         numpyImg = numpy.rollaxis(a.reshape((height, width, 3)), 2)
@@ -228,7 +227,7 @@ def convertWxBitmapToPil(bitmap):
 
     size = tuple(bitmap.GetSize())
     try:
-        buf = size[0]*size[1]*3*"\x00"
+        buf = bytearray(size[0]*size[1]*3)
         bitmap.CopyToBuffer(buf)
     except:
         del buf
@@ -273,6 +272,22 @@ def convertNumpyToWxBitmap(a):
 
 
 ##############################################################################
+def _frameBuffer(frame, size):
+    """Get a zero-copy buffer over a native video frame's pixel data.
+
+    Python 2 used ctypes.pythonapi.PyBuffer_FromMemory for this, which no
+    longer exists in Python 3.  A ctypes array mapped onto the same address
+    supports the buffer protocol, so numpy, PIL and wx can all read it.  As
+    before, the caller must keep the frame alive while the buffer is used.
+
+    @param  frame  A ClipFrame / StreamFrame with a c_void_p .buffer.
+    @param  size   Number of bytes.
+    @return buff   A ctypes c_ubyte array over the frame's memory.
+    """
+    return (ctypes.c_ubyte * size).from_address(frame.buffer.value)
+
+
+##############################################################################
 def convertClipFrameToWxBitmap(frame):
     """Convert the passed in RGB ClipFrame into a Bitmap.
 
@@ -281,11 +296,9 @@ def convertClipFrameToWxBitmap(frame):
     """
     needWx()
 
-    buffer_from_memory = ctypes.pythonapi.PyBuffer_FromMemory
-    buffer_from_memory.restype = ctypes.py_object
 
     buffSize = frame.width*frame.height*3
-    buff = buffer_from_memory(frame.buffer, buffSize)
+    buff = _frameBuffer(frame, buffSize)
     bitmap = wx.Bitmap.FromBuffer(frame.width, frame.height, buff)
     return bitmap
 
@@ -304,11 +317,9 @@ def convertClipFrameToNumpy(frame):
         """
     needNumpy()
 
-    buffer_from_memory = ctypes.pythonapi.PyBuffer_FromMemory
-    buffer_from_memory.restype = ctypes.py_object
 
     buffSize = numpy.dtype(numpy.uint8).itemsize*frame.width*frame.height*3
-    buff = buffer_from_memory(frame.buffer, buffSize)
+    buff = _frameBuffer(frame, buffSize)
 
     # Create a "pythonic" ndarray sublcass that allows us to add additional
     # parameters since numpy.ndarray does not.
@@ -332,12 +343,7 @@ def convertClipFrameToBuffer( frame ):
         @return buffer PyBuffer_FromMemory
         """
 
-    print( 'make buffer_from_memory' )
-    buffer_from_memory          = ctypes.pythonapi.PyBuffer_FromMemory
-    buffer_from_memory.restype  = ctypes.py_object
-    print( 'use buffer_from_memory' )
-    buff                        = buffer_from_memory( frame.buffer,
-                                                      1 * frame.width * frame.height * 3 )
+    buff                        = _frameBuffer(frame, 1 * frame.width * frame.height * 3 )
                                                       #numpy.dtype(numpy.uint8).itemsize*frame.width*frame.height*3)
     return buff
 
@@ -350,10 +356,7 @@ def convertClipFrameToPIL( frame ):
         """
     needImage()
 
-    buffer_from_memory          = ctypes.pythonapi.PyBuffer_FromMemory
-    buffer_from_memory.restype  = ctypes.py_object
-    buff                        = buffer_from_memory( frame.buffer,
-                                                      1 * frame.width * frame.height * 3 )
+    buff                        = _frameBuffer(frame, 1 * frame.width * frame.height * 3 )
     pilImage = Image.frombuffer('RGB', (frame.width, frame.height), buff, 'raw', 'RGB', 0, 1)
 
     return pilImage

@@ -39,11 +39,12 @@
 # Python imports...
 import os
 import time
-import urllib
+import urllib.request, urllib.parse, urllib.error
 import webbrowser
 
 # Common 3rd-party imports...
 import wx
+import wx.adv
 
 # Toolbox imports...
 from vitaToolbox.wx.FixedGenBitmapButton import FixedGenBitmapButton
@@ -233,11 +234,11 @@ def getAccountAndToken(backEndClient):
     @return accountId      A url escaped account id.
     @return machineId      A url escaped machine id.
     """
-    machineId = backEndClient.getLoginStatus()[kLoginStatusMachineId]
-    accountId = backEndClient.getLoginStatus()[kLoginStatusAccountId]
+    machineId = backEndClient.getLoginStatus().get(kLoginStatusMachineId)
+    accountId = backEndClient.getLoginStatus().get(kLoginStatusAccountId)
 
     if not machineId or not accountId:
         return ("", "")
 
-    return (urllib.quote(accountId), urllib.quote(machineId))
+    return (urllib.parse.quote(accountId), urllib.parse.quote(machineId))
 

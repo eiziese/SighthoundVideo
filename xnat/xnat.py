@@ -41,6 +41,7 @@ from subprocess import Popen, PIPE
 from appCommon.CommonStrings import kXNATMarkerArg
 
 from vitaToolbox.ctypesUtils.LoadLibrary import LoadLibrary
+from vitaToolbox.ctypesUtils.CStr import makeCStrArray, toCStr
 
 ###############################################################################
 
@@ -76,10 +77,8 @@ def runXNAT(outp, *args):
     exitcode = -1
     try:
         cdll = ctypes.CDLL(sharedLibrary())
-        argv = (ctypes.c_char_p * (len(args) + 1))()
-        argv[:-1] = args
-        argv[-1] = None
-        exitcode = cdll.dylibMain(ctypes.c_char_p(outp), len(args), argv)
+        argv = makeCStrArray(args)
+        exitcode = cdll.dylibMain(ctypes.c_char_p(toCStr(outp)), len(args), argv)
     except:
         f = None
         try:
@@ -236,11 +235,11 @@ class XNAT:
                 sinf = subprocess.STARTUPINFO()
                 sinf.dwFlags |= subprocess.STARTF_USESHOWWINDOW
                 proc = subprocess.Popen(cmd,
-                    stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                    stdout=subprocess.PIPE, stderr=subprocess.STDOUT, universal_newlines=True,
                     startupinfo=sinf)
             else:
                 proc = subprocess.Popen(cmd,
-                    stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+                    stdout=subprocess.PIPE, stderr=subprocess.STDOUT, universal_newlines=True)
             end = time.time() + timeout
             while True:
                 if end < time.time():

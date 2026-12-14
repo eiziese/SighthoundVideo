@@ -46,7 +46,8 @@ Contains the ClipManager class.
 # Python imports...
 from itertools import groupby
 import bisect
-import cPickle
+import pickle
+from vitaToolbox.sysUtils import PickleCompat
 import datetime
 import os
 import sqlite3 as sql
@@ -278,7 +279,7 @@ class ClipManager(object):
         @param  timeout   The time in seconds connections will wait for locks
                           to free without throwing an exception.
         """
-        assert type(filePath) == unicode
+        assert type(filePath) == str
 
         self._curDbPath = filePath
 
@@ -286,7 +287,7 @@ class ClipManager(object):
             self.close()
 
         # Open the database file and retrieve a list of the tables
-        self._connection = sql.connect(filePath.encode('utf-8'), timeout,
+        self._connection = sql.connect(filePath, timeout,
                 factory=TimedConnection, check_same_thread=False)
         self._connection.setParameters(self._logger, float(kSqlAlertThreshold), os.path.exists(self._curDbPath+".debug"))
         self._cur = self._connection.cursor()
@@ -950,7 +951,7 @@ class ClipManager(object):
                     # For cache files we need to try to grab the tags dict and
                     # look for marked times.
                     try:
-                        tagDict = cPickle.loads(str(tags))
+                        tagDict = PickleCompat.loads(tags)
                         savedTimes = tagDict.get('saveTimes', [])
                         for first, last in savedTimes:
                             realPrev = prev
@@ -973,7 +974,7 @@ class ClipManager(object):
         seqFirstMs = None
         ranges = []
         numResults = len(results)
-        for i in xrange(numResults):
+        for i in range(numResults):
             thisFilename, thisFirstMs, thisLastMs, _, thisNextFile = results[i]
 
             if seqFirstMs is None:
@@ -1067,7 +1068,7 @@ class ClipManager(object):
         result = result.fetchone()
         if result:
             try:
-                tagsDict = cPickle.loads(str(result[0]))
+                tagsDict = PickleCompat.loads(result[0])
             except Exception:
                 return {}
 
@@ -1086,7 +1087,7 @@ class ClipManager(object):
 
         filename = filename.replace(os.sep, '/')
 
-        pDict = cPickle.dumps(tags)
+        pDict = pickle.dumps(tags)
 
         self._cur.execute('''UPDATE clips SET tags=? WHERE filename=?''',
                           (pDict, filename))
@@ -1118,7 +1119,7 @@ class ClipManager(object):
         """
         if self._clipMergeThreshold == 0:
             return timeRanges
-        padding = self._clipMergeThreshold*1000 / 2
+        padding = self._clipMergeThreshold*1000 // 2
         result = []
         for timeRange in timeRanges:
             result.append((timeRange[0]-padding, timeRange[1]+padding))
@@ -1477,7 +1478,7 @@ class ClipManager(object):
         tagsChanged = False
 
         try:
-            tagsDict = cPickle.loads(str(tags))
+            tagsDict = PickleCompat.loads(tags)
         except Exception:
             return
 
@@ -1495,7 +1496,7 @@ class ClipManager(object):
 
         if tagsChanged:
             tagsDict['saveTimes'] = newSavedTimes
-            pickledTags = cPickle.dumps(tagsDict)
+            pickledTags = pickle.dumps(tagsDict)
             self._cur.execute('''UPDATE clips SET tags=? WHERE filename=?''',
                               (pickledTags, filename))
 
@@ -1624,7 +1625,7 @@ class ClipManager(object):
         # Create a compact list of processing sizes and time ranges.
         procSizesAndTimeRanges = []
         procWidth, procHeight, firstMs, lastMs = result[0]
-        for i in xrange(0, len(result)):
+        for i in range(0, len(result)):
             if procWidth == result[i][0] and procHeight == result[i][1]:
                 lastMs = result[i][3]
             else:

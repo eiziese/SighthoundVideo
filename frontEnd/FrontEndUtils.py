@@ -38,7 +38,8 @@
 
 import os
 import wx
-import cPickle
+import pickle
+from vitaToolbox.sysUtils import PickleCompat
 import sys
 
 from appCommon.CommonStrings import kAppName
@@ -106,6 +107,12 @@ def getUserLocalDataDir():
     @return The user data directory. None if it cannot be determined.
     """
     global _kDataDir
+    # Running from source, SV_DATA_DIR points the app at a separate data
+    # folder so a dev copy can't touch (or rewrite in a newer format) the
+    # data of an installed Sighthound Video on the same machine.
+    devDataDir = os.getenv("SV_DATA_DIR")
+    if devDataDir and not hasattr(sys, 'frozen'):
+        return os.path.abspath(devDataDir)
     if serviceAvailable():
         if _kDataDir is None:
             launch = Launch()
@@ -217,15 +224,15 @@ def getRemotePathsFromSettings():
             try:
                 # Load the rule
                 ruleFilePath = os.path.join(ruleDir, fileName)
-                ruleFile = file(ruleFilePath, 'r')
-                rule = cPickle.load(ruleFile)
+                ruleFile = open(ruleFilePath, 'rb')
+                rule = PickleCompat.load(ruleFile)
                 ruleFile.close()
 
                 # Load it's associated query
                 queryFileName = rule.getQueryName()+kQueryExt
                 queryFilePath = os.path.join(ruleDir, queryFileName)
-                queryFile = file(queryFilePath, 'r')
-                queryModel = cPickle.load(queryFile)
+                queryFile = open(queryFilePath, 'rb')
+                queryModel = PickleCompat.load(queryFile)
                 queryFile.close()
 
                 responses = queryModel.getResponses()

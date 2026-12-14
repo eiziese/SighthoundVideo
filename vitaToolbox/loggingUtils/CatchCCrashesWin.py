@@ -67,7 +67,7 @@ def setSilentCrashHandler():
         global _crashed
         if not _crashed:
             _crashed = True
-            print >>sys.stderr, "Silent crash handler executed: Unhandled exception!"
+            print("Silent crash handler executed: Unhandled exception!", file=sys.stderr)
             traceback.print_exc()
         os._exit(0)
     TOPLEVEL_EXCEPTION_FILTER_FN = ctypes.WINFUNCTYPE(None, ctypes.c_void_p)
@@ -98,7 +98,7 @@ def _unhandledExceptionFilter(exceptionInfo):
     global _crashed
     if not _crashed:
         _crashed = True
-        print >>sys.stderr, "Unhandled exception!"
+        print("Unhandled exception!", file=sys.stderr)
         traceback.print_exc()
         raise
     #return 1

@@ -38,7 +38,7 @@
 
 # Python imports...
 import re
-import urlparse
+import urllib.parse
 
 # Common 3rd-party imports...
 
@@ -53,7 +53,7 @@ def sanitizeUrl(url):
     @return cleanUrl  A clean version of the URL.
     """
     uriScheme, uriNetloc, uriPath, uriQuery, uriFragment = \
-        urlparse.urlsplit(url)
+        urllib.parse.urlsplit(url)
 
     # Replace any auth information by 'x', and any location information other
     # than . and : with x.
@@ -74,7 +74,7 @@ def sanitizeUrl(url):
 
     uriNetloc = (authPart + atSign + locPart)
 
-    url = urlparse.urlunsplit((uriScheme, uriNetloc, uriPath,
+    url = urllib.parse.urlunsplit((uriScheme, uriNetloc, uriPath,
                                uriQuery, uriFragment))
 
     return url
@@ -95,45 +95,45 @@ def processUrlAuth(url):
        the username/password after this function runs.
 
     # User and pass; no reference to __USERNAME__ or __PASSWORD__
-    >>> processUrlAuth(u'http://myuser:mypass@www.yahoo.com/foo?abc&def=ghi')
-    (u'http://myuser:mypass@www.yahoo.com/foo?abc&def=ghi', u'http://xxxxxxxxxxxxx@xxx.xxxxx.xxx/foo?abc&def=ghi')
+    >>> processUrlAuth('http://myuser:mypass@www.yahoo.com/foo?abc&def=ghi')
+    ('http://myuser:mypass@www.yahoo.com/foo?abc&def=ghi', 'http://xxxxxxxxxxxxx@xxx.xxxxx.xxx/foo?abc&def=ghi')
 
     # User and pass; reference to __USERNAME__ and __PASSWORD__
-    >>> processUrlAuth(u'http://uu:pp@www.z.com/path?u=__USERNAME__&pw=__PASSWORD__')
-    (u'http://uu:pp@www.z.com/path?u=uu&pw=pp', u'http://xxxxx@xxx.x.xxx/path?u=xx&pw=xx')
+    >>> processUrlAuth('http://uu:pp@www.z.com/path?u=__USERNAME__&pw=__PASSWORD__')
+    ('http://uu:pp@www.z.com/path?u=uu&pw=pp', 'http://xxxxx@xxx.x.xxx/path?u=xx&pw=xx')
 
     # No username or password, but still putting it in the URL
-    >>> processUrlAuth(u'http://www.z.com/path?u=__USERNAME__&pw=__PASSWORD__')
-    (u'http://www.z.com/path?u=&pw=', u'http://xxx.x.xxx/path?u=xx&pw=xx')
+    >>> processUrlAuth('http://www.z.com/path?u=__USERNAME__&pw=__PASSWORD__')
+    ('http://www.z.com/path?u=&pw=', 'http://xxx.x.xxx/path?u=xx&pw=xx')
 
     # Just a username
-    >>> processUrlAuth(u'http://uu@www.z.com/path?u=__USERNAME__&pw=__PASSWORD__')
-    (u'http://uu@www.z.com/path?u=uu&pw=', u'http://xx@xxx.x.xxx/path?u=xx&pw=xx')
+    >>> processUrlAuth('http://uu@www.z.com/path?u=__USERNAME__&pw=__PASSWORD__')
+    ('http://uu@www.z.com/path?u=uu&pw=', 'http://xx@xxx.x.xxx/path?u=xx&pw=xx')
 
     # Username but blank password
-    >>> processUrlAuth(u'http://uu:@www.z.com/path?u=__USERNAME__&pw=__PASSWORD__')
-    (u'http://uu:@www.z.com/path?u=uu&pw=', u'http://xxx@xxx.x.xxx/path?u=xx&pw=xx')
+    >>> processUrlAuth('http://uu:@www.z.com/path?u=__USERNAME__&pw=__PASSWORD__')
+    ('http://uu:@www.z.com/path?u=uu&pw=', 'http://xxx@xxx.x.xxx/path?u=xx&pw=xx')
 
     # RTSP:
-    >>> processUrlAuth(u'rtsp://uu:pp@www.z.com/path?u=__USERNAME__&pw=__PASSWORD__')
-    (u'rtsp://uu:pp@www.z.com/path?u=uu&pw=pp', u'rtsp://xxxxx@xxx.x.xxx/path?u=xx&pw=xx')
+    >>> processUrlAuth('rtsp://uu:pp@www.z.com/path?u=__USERNAME__&pw=__PASSWORD__')
+    ('rtsp://uu:pp@www.z.com/path?u=uu&pw=pp', 'rtsp://xxxxx@xxx.x.xxx/path?u=xx&pw=xx')
 
     # Screwy stuff
-    >>> processUrlAuth(u'device:9999:My w@cky web:cam')
-    (u'device:9999:My w@cky web:cam', u'device:9999:My w@cky web:cam')
+    >>> processUrlAuth('device:9999:My w@cky web:cam')
+    ('device:9999:My w@cky web:cam', 'device:9999:My w@cky web:cam')
 
-    >>> processUrlAuth(u'')
-    (u'', u'')
+    >>> processUrlAuth('')
+    ('', '')
 
-    >>> processUrlAuth(u'__USERNAME____USERNAME____PASSWORD__')
-    (u'', u'xxxxxx')
+    >>> processUrlAuth('__USERNAME____USERNAME____PASSWORD__')
+    ('', 'xxxxxx')
 
     @param  url       The URL to process.
     @return url       The URL w/ username / password in the URL (if needed)
     @return cleanUrl  A clean version of the URL that can be used for logging.
     """
     uriScheme, uriNetloc, uriPath, uriQuery, uriFragment = \
-        urlparse.urlsplit(url)
+        urllib.parse.urlsplit(url)
 
     # Replace any auth information by 'x', and any location information other
     # than . and : with x.
@@ -151,7 +151,7 @@ def processUrlAuth(url):
 
     uriNetloc = (authPart + atSign + locPart)
 
-    sanitizedUrl = urlparse.urlunsplit((uriScheme, uriNetloc, uriPath,
+    sanitizedUrl = urllib.parse.urlunsplit((uriScheme, uriNetloc, uriPath,
                                         uriQuery, uriFragment))
 
     # Just put xx in there, rather than trying to keep the same length.
@@ -180,3 +180,4 @@ def _runTests():
 ##############################################################################
 if __name__ == '__main__':
     _runTests()
+

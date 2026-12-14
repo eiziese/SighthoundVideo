@@ -35,7 +35,7 @@
 #*****************************************************************************
 
 from math import sqrt
-from Point import Point
+from .Point import Point
 from ctypes import Structure, c_float, c_int
 
 """
@@ -141,7 +141,7 @@ class Rect(object):
             # If Szymkiewicz-Simpson, denominator is the min of the areas
             denomArea = min(self.area(), otherRect.area())
         else:
-            print "Unknown overlap method."
+            print("Unknown overlap method.")
 
         # Compute overlap
         overlap = 0
@@ -206,6 +206,10 @@ class Rect(object):
         Get a Rect that is equivalent to this one offset by the given point.
         """
         return RectFromDimensions(self.tl() + point, self.width, self.height)
+
+    # Python 3 makes a class that defines __eq__ unhashable unless it also
+    # defines __hash__.  Python 2 kept the default identity hash; keep that.
+    __hash__ = object.__hash__
 
     def __eq__(self, other):
         return self.x == other.x and \

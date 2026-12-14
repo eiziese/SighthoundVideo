@@ -51,8 +51,8 @@ from vitaToolbox.wx.FontUtils import makeFontDefault
 from appCommon.CommonStrings import kAboutAccountsUrl
 from appCommon.CommonStrings import kLoginStatusLastUser
 from appCommon.LicenseUtils import kEditionField, kStarterEdition
-from LoginDialog import LoginDialog
-from TrialBanner import kBackgroundColor, styleBannerLink
+from .LoginDialog import LoginDialog
+from .TrialBanner import kBackgroundColor, styleBannerLink
 
 _kWarningPaidText = ("""Link your license with a Sighthound Account """
         """to continue receiving updates.""")
@@ -119,7 +119,7 @@ class LegacyBanner(wx.Panel):
         else:
             self._textCtrl.SetLabel(_kWarningPaidText)
 
-        if self._backEndClient.getLoginStatus()[kLoginStatusLastUser]:
+        if self._backEndClient.getLoginStatus().get(kLoginStatusLastUser):
             self._signinLink.Hide()
             self._licensesLink.Show()
             if license[kEditionField] == kStarterEdition:

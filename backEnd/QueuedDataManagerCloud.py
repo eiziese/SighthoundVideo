@@ -47,12 +47,12 @@ import traceback
 from PIL import Image
 from collections import deque, defaultdict
 
-from ObjectDetectorClient import ObjectDetectorClientLocal, ObjectDetectorClientInProcess
+from .ObjectDetectorClient import ObjectDetectorClientLocal, ObjectDetectorClientInProcess
 
 # Common 3rd-party imports...
 
 # Local imports...
-import MessageIds
+from . import MessageIds
 from appCommon.CommonStrings import kThumbsSubfolder
 
 from svsentry.Sentry import ObjectCollector, loadSentry
@@ -206,7 +206,7 @@ class QueuedDataManagerCloud(ObjectCollector):
     def terminate(self):
         if self._httpClient is not None:
             self._logger.debug("Destroying HTTP client")
-            if self._httpClient.isAlive():
+            if self._httpClient.is_alive():
                 while self._outstandingDetectionRequests > 0:
                     self._logger.debug("Destroying HTTP client - waiting for " + str(self._outstandingDetectionRequests) + " pending results")
                     self._processDetections()
@@ -502,7 +502,7 @@ class QueuedDataManagerCloud(ObjectCollector):
             del self._trackedObjects[k]
 
         # Free all the frames that aren't needed anymore
-        for timestamp in self._frames.keys():
+        for timestamp in list(self._frames.keys()):
             if timestamp <= self._lastSentryFrameTimeMs:
                 del self._frames[timestamp]
 
@@ -568,7 +568,7 @@ class QueuedDataManagerCloud(ObjectCollector):
                 size = (self._thumbRes*kVeryLargeFactor, self._thumbRes)
             else:
                 size = (self._thumbRes, self._thumbRes*kVeryLargeFactor)
-            pilFrame.thumbnail(size, Image.ANTIALIAS)
+            pilFrame.thumbnail(size, Image.LANCZOS)
         try:
             if not os.path.isdir(dirname):
                 os.makedirs(dirname)
@@ -775,9 +775,13 @@ class _QueuedObjId(object):
 
     _idToQueuedObj = {}
     _idNum = -1
-    _idLastPurgeTime = time.time()
-    _idPurgeInterval = 30       # purge old IDs every 30s
-    _idPurgeTimeout = 5*60      # ID is old after it hasn't been seen for 5 minutes
+    # NOTE: purgeOldIds() is called with frame timestamps in milliseconds, so
+    # these are in milliseconds too.  They used to be in seconds, which purged
+    # objects that hadn't been seen for just 0.3s and then failed lookups
+    # ("Id ... does not exist") when later frames referenced them.
+    _idLastPurgeTime = 0
+    _idPurgeInterval = 30*1000      # purge old IDs every 30s
+    _idPurgeTimeout = 5*60*1000     # ID is old after it hasn't been seen for 5 minutes
     _minDetectionEvents = 3
     _maxDetectionEvents = 8
 
@@ -795,7 +799,7 @@ class _QueuedObjId(object):
         if cls._idLastPurgeTime + cls._idPurgeInterval > ms:
             return
         # delete info about objects we haven't seen in awhile
-        for idNum in cls._idToQueuedObj.keys():
+        for idNum in list(cls._idToQueuedObj.keys()):
             if cls._idToQueuedObj[idNum].lastSeenBySentry + cls._idPurgeTimeout < ms:
                 del cls._idToQueuedObj[idNum]
         cls._idLastPurgeTime = ms
@@ -925,12 +929,12 @@ class _QueuedObjId(object):
         kHighConfidenceOverlap = 0.8
 
         sumFrames, sumScore, sumOverlap = self._getScoresForObservedTypes()
-        frameCount = len(self.externalDetections.keys())
+        frameCount = len(list(self.externalDetections.keys()))
 
         highConfidenceTypes = []
         bestSuperscore = 0
         bestSuperscoreType = None
-        allTypes = sumFrames.keys()
+        allTypes = list(sumFrames.keys())
 
         # See which object types we've seen so far, and if any of those stand out
         for type in allTypes:

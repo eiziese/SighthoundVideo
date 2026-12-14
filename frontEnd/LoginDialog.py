@@ -43,6 +43,7 @@ import re
 
 # Common 3rd-party imports...
 import wx
+import wx.adv
 
 # Local imports...
 from appCommon.LicenseUtils import kNoValueToken
@@ -55,7 +56,7 @@ from appCommon.CommonStrings import kAboutAccountsUrl
 from appCommon.CommonStrings import kCreateAccountUrl
 from appCommon.CommonStrings import kForgotPassUrl
 from appCommon.CommonStrings import kLoginStatusLastUser
-from BackEndClient import LicenseBackEndClient
+from .BackEndClient import LicenseBackEndClient
 from vitaToolbox.wx.DelayedProgressDialog import DelayedProgressDialog
 from vitaToolbox.wx.FontUtils import makeFontNotUnderlined
 from vitaToolbox.wx.TextCtrlUtils import setHyperlinkColors
@@ -112,7 +113,7 @@ _kPasswordLabel = "Password:"
 _kPadding = 16
 
 _kConnectCheckIntervalSec = .1
-_kMaxConnectRetries = 30/_kConnectCheckIntervalSec
+_kMaxConnectRetries = 30//_kConnectCheckIntervalSec
 
 _kEMailRegex = re.compile('^[0-9a-zA-Z._%+-]+@[0-9a-zA-Z.-]+\.[a-zA-Z]{2,63}$')
 
@@ -184,7 +185,7 @@ class LoginDialog(wx.Dialog):
 
             userLabel = wx.StaticText(self, -1, _kEmailLabel)
             self._userField = wx.TextCtrl(self, -1, size=(_kTextFieldWidth, -1))
-            user = backEndClient.getLoginStatus()[kLoginStatusLastUser]
+            user = backEndClient.getLoginStatus().get(kLoginStatusLastUser)
             if user:
                 self._userField.SetValue(user)
             passLabel = wx.StaticText(self, -1, _kPasswordLabel)
@@ -206,7 +207,7 @@ class LoginDialog(wx.Dialog):
 
             # Fill the field sizer
             fieldSizer = wx.BoxSizer(wx.VERTICAL)
-            gridSizer = wx.FlexGridSizer(rows=0, cols=2, vgap=_kPadding/2,
+            gridSizer = wx.FlexGridSizer(rows=0, cols=2, vgap=_kPadding//2,
                     hgap=4)
             gridSizer.Add(userLabel, 0, wx.ALIGN_CENTER_VERTICAL)
             gridSizer.Add(self._userField)
@@ -303,7 +304,7 @@ class LoginDialog(wx.Dialog):
         try:
             self._licenseClient.login(email, password)
 
-            for _ in xrange(0, int(_kMaxConnectRetries)):
+            for _ in range(0, int(_kMaxConnectRetries)):
                 result = self._licenseClient.loginComplete(
                         _kConnectCheckIntervalSec)
                 if result is not None:

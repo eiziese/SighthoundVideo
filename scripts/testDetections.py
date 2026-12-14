@@ -141,7 +141,7 @@ def _getopts(argv):
 
 #===========================================================================
 def _printUsage():
-    print "Usage ./testDetections.py (-f file|-d folder) [-v]"
+    print("Usage ./testDetections.py (-f file|-d folder) [-v]")
 
 #===========================================================================
 def main():

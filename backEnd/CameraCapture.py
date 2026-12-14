@@ -48,7 +48,8 @@ import os, glob
 import sys
 import time
 import collections
-import cStringIO, PIL, random, cgi, traceback, re, threading
+import io, PIL, random, traceback, re, threading
+import urllib.parse
 
 # Toolbox imports...
 from vitaToolbox.loggingUtils.LoggingUtils import getLogger
@@ -63,10 +64,10 @@ from vitaToolbox.path.GetDiskSpaceAvailable import checkFreeSpace
 
 # Local imports...
 from appCommon.CommonStrings import kRemoteFolder, isLocalCamera, kMinFreeSysDriveSpaceMB
-from ClipManager import ClipManager
-import MessageIds
-from QueuedDataManagerCloud import QueuedDataManagerCloud
-from VideoPipeline import VideoPipeline
+from .ClipManager import ClipManager
+from . import MessageIds
+from .QueuedDataManagerCloud import QueuedDataManagerCloud
+from .VideoPipeline import VideoPipeline
 from videoLib2.python.StreamReader import StreamReader
 from videoLib2.python.ffmpegLog import FFmpegLog
 from videoLib2.python.VideoLibUtils import getTimestampFlags
@@ -74,11 +75,11 @@ from videoLib2.python.VideoLibUtils import getTimestampFlags
 from appCommon.TimingInfo import TimingInfo
 from appCommon.DebugPrefs import getDebugPrefAsInt
 
-from BackEndPrefs import BackEndPrefs, kLiveMaxBitrate, kLiveMaxBitrateDefault, kHardwareAccelerationDevice
-from BackEndPrefs import kLiveEnableTimestamp, kLiveEnableTimestampDefault, kLiveMaxResolution, kLiveMaxResolutionDefault
-from BackEndPrefs import kLiveEnableFastStart, kLiveEnableFastStartDefault, kGenThumbnailResolution, kGenThumbnailResolutionDefault
-from BackEndPrefs import kClipMergeThreshold, kClipMergeThresholdDefault
-from DebugLogManager import DebugLogManager
+from .BackEndPrefs import BackEndPrefs, kLiveMaxBitrate, kLiveMaxBitrateDefault, kHardwareAccelerationDevice
+from .BackEndPrefs import kLiveEnableTimestamp, kLiveEnableTimestampDefault, kLiveMaxResolution, kLiveMaxResolutionDefault
+from .BackEndPrefs import kLiveEnableFastStart, kLiveEnableFastStartDefault, kGenThumbnailResolution, kGenThumbnailResolutionDefault
+from .BackEndPrefs import kClipMergeThreshold, kClipMergeThresholdDefault
+from .DebugLogManager import DebugLogManager
 
 def OB_KEYARG(a): return a
 
@@ -173,6 +174,14 @@ def runCapture(msgQueue, cameraPipe, dataMgrPipe, dataMgrId, cameraLocation, #PY
     camera.run()
 
 ##############################################################################
+##############################################################################
+def _utf8(data):
+    """WSGI bodies and Content-Length must be bytes under Python 3."""
+    if isinstance(data, bytes):
+        return data
+    return str(data).encode('utf-8')
+
+
 class OutOfSpaceException(Exception):
     pass
 
@@ -213,8 +222,8 @@ class CameraCapture(object):
         self._logger = getLogger(cameraLocation + '.log', self._logDir)
         self._logger.grabStdStreams()
 
-        assert type(userDir) == unicode
-        assert type(clipMgrPath) == unicode
+        assert type(userDir) == str
+        assert type(clipMgrPath) == str
 
         self._lastMemoryStats = 0
         self._lastFreeSpaceCheck = 0
@@ -856,7 +865,7 @@ class CameraCapture(object):
 
                 # Clear out the file...
                 f.seek(0)
-                f.write('\x00'*fileSize)
+                f.write(b'\x00'*fileSize)
 
                 # Close it up...
                 f.close()
@@ -1019,7 +1028,7 @@ class CameraCapture(object):
         @param  startResponse  The WSGI response sender.
         """
         queryStr = environ.get('QUERY_STRING', '')
-        query = cgi.parse_qs(queryStr)
+        query = urllib.parse.parse_qs(queryStr)
         paramsWidth  = query.get(_kWsgiParamWidth , [_kWsgiParamWidthDefault])
         paramsHeight = query.get(_kWsgiParamHeight, [_kWsgiParamHeightDefault])
         width  = int(paramsWidth [0])
@@ -1029,7 +1038,7 @@ class CameraCapture(object):
             # undocumented query parameter: for testing purpose we can request a
             # dummy picture, which is rendered on the fly and right now consists
             # of random green lines on a black background. Nice to look at.
-            outp = cStringIO.StringIO()
+            outp = io.BytesIO()
             img = PIL.Image.new("RGB", (width, height), "black")
             draw = PIL.ImageDraw.ImageDraw(img)
             for b in range(0, 255):
@@ -1067,17 +1076,17 @@ class CameraCapture(object):
                 err = str(sys.exc_info()[1])
                 startResponse('404 NO IMAGE',
                        [('Content-Type' , 'text/plain'),
-                        ('Content-Length', str(len(err)))])
-                return err
+                        ('Content-Length', str(len(_utf8(err))))])
+                return _utf8(err)
             finally:
                 self._streamReaderLock.release()
         startResponse('200 OK',
                [('Content-Type' , 'image/jpeg'),
-                ('Content-Length', str(len(jpeg))),
+                ('Content-Length', str(len(_utf8(jpeg)))),
                 ('Cache-Control', 'no-cache, no-store, must-revalidate'),
                 ('Pragma', 'no-cache'),
                 ('Expires', '0')])
-        return jpeg
+        return _utf8(jpeg)
 
 
     ###########################################################
@@ -1116,7 +1125,7 @@ class CameraCapture(object):
             startResponse('404 NOT FOUND',
                [('Content-Type', 'text/plain'),
                 ('Content-Length', "0")])
-            return ""
+            return b""
 
         filePath = os.path.join(self._userLocalDataDir, kRemoteFolder, fileName+".m3u8local")
 
@@ -1151,14 +1160,14 @@ class CameraCapture(object):
             startResponse('404 NOT FOUND',
                [('Content-Type', 'text/plain'),
                 ('Content-Length', "0")])
-            return ""
+            return b""
         finally:
             if h is not None:
                 try: h.close()
                 except: pass
 
         fileIndex = -1
-        for ln in cStringIO.StringIO(m3u8):
+        for ln in io.StringIO(m3u8):
             ln = ln.rstrip()
             if ln.endswith(".ts"):
                 if fileIndex < 0:
@@ -1178,11 +1187,11 @@ class CameraCapture(object):
 
         startResponse('200 OK',
            [('Content-Type' , 'application/x-mpegurl'),
-            ('Content-Length', str(len(result))),
+            ('Content-Length', str(len(_utf8(result)))),
             ('Cache-Control', 'no-cache, no-store, must-revalidate'),
             ('Pragma', 'no-cache'),
             ('Expires', '0')])
-        return result
+        return _utf8(result)
 
 
     ###########################################################
@@ -1200,8 +1209,8 @@ class CameraCapture(object):
                 errorText = "camera process about to stop"
                 startResponse('500 UNAVAILABLE',
                    [('Content-Type' , 'text/plain'),
-                    ('Content-Length', str(len(errorText)))])
-                yield errorText
+                    ('Content-Length', str(len(_utf8(errorText))))])
+                yield _utf8(errorText)
             else:
                 if path == "/image.jpg":
                     yield self._wsgiAppImage(environ, startResponse)
@@ -1211,8 +1220,8 @@ class CameraCapture(object):
                     errorText = "unknown request path '%s'" % path
                     startResponse('404 WRONG PATH',
                        [('Content-Type' , 'text/plain'),
-                        ('Content-Length', str(len(errorText)))])
-                    yield errorText
+                        ('Content-Length', str(len(_utf8(errorText))))])
+                    yield _utf8(errorText)
         except:
             self._logger.error("uncaught WSGI error for path '%s'" % path)
             self._logger.error(traceback.format_exc())
@@ -1220,8 +1229,8 @@ class CameraCapture(object):
             try:
                 startResponse('500 UNCAUGHT ERROR',
                    [('Content-Type' , 'text/plain'),
-                    ('Content-Length', str(len(errorText)))])
-                yield errorText
+                    ('Content-Length', str(len(_utf8(errorText))))])
+                yield _utf8(errorText)
             except:
                 self._logger.error("sending status 500 failed (%s)" %
                                    sys.exc_info()[1])

@@ -41,7 +41,7 @@
 
 # Local imports...
 from backEnd import MessageIds
-from PushResponse import PushResponse
+from .PushResponse import PushResponse
 
 ###############################################################
 class IftttResponse(PushResponse):

@@ -53,7 +53,7 @@ from vitaToolbox.wx.FileBrowseButtonFixed import DirBrowseButton
 
 # Local imports...
 from appCommon.CommonStrings import kVideoFolder
-from FrontEndUtils import promptUserIfRemotePathEvtHandler
+from .FrontEndUtils import promptUserIfRemotePathEvtHandler
 
 
 _kPaddingSize = 4
@@ -188,7 +188,7 @@ class MoveVideoDialog(wx.Dialog):
                           wx.OK | wx.ICON_ERROR, self.GetTopLevelParent())
             return
 
-        appDir = os.getcwdu()
+        appDir = os.getcwd()
         if appDir == os.path.commonprefix([appDir, newPath]):
             # Prevent selecting a folder inside the application folder.
             wx.MessageBox("You cannot store your videos in the same "
@@ -256,8 +256,8 @@ class MoveVideoDialog(wx.Dialog):
             if spaceAvail < usedBytes+_kFreeSpaceBuffer:
                 # If we're on a different disk ensure we have enough space to
                 # copy the files.
-                mbAvail = spaceAvail/1024/1024
-                mbNeeded = (usedBytes+_kFreeSpaceBuffer)/1024/1024
+                mbAvail = spaceAvail//1024//1024
+                mbNeeded = (usedBytes+_kFreeSpaceBuffer)//1024//1024
                 wx.MessageBox("You must have %d MB free to copy your existing "
                               "videos.  There is currently only %d MB free.  "
                               "Free some space, select a different location or "

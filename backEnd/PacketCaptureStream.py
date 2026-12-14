@@ -44,12 +44,14 @@ import os
 import subprocess
 import sys
 import time
-import cPickle
+import pickle
+import base64
+from vitaToolbox.sysUtils import PickleCompat
 import shutil
 import ctypes
 from multiprocessing.managers import BaseManager
-from Queue import Queue
-from Queue import Empty as QueueEmpty
+from queue import Queue
+from queue import Empty as QueueEmpty
 from threading import Thread
 
 # Common 3rd-party imports...
@@ -62,10 +64,10 @@ from appCommon.CommonStrings import kExeName
 from appCommon.CommonStrings import kTestLiveFileName
 from videoLib2.python import StreamReader
 from videoLib2.python.StreamReader import kPacketCaptureErrCodes
-from MessageIds import msgIdPacketCaptureStatus, msgIdPacketCaptureEnabled
+from .MessageIds import msgIdPacketCaptureStatus, msgIdPacketCaptureEnabled
 
 
-LOGFUNC = ctypes.CFUNCTYPE(None, ctypes.c_int, ctypes.c_char_p)
+from vitaToolbox.ctypesUtils.CStr import LOGFUNC, makeCLogFn
 
 _kIsWin = "win32" == sys.platform
 
@@ -136,11 +138,23 @@ _kMsgPcapGeneralFailure = [msgIdPacketCaptureStatus, _kGeneralFailure,
 
 
 ###############################################################################
+def _pickleArg(obj):
+    """Pickle an object into a string that can be passed on a command line."""
+    return base64.b64encode(pickle.dumps(obj)).decode('ascii')
+
+
+###############################################################################
+def _unpickleArg(arg):
+    """Undo _pickleArg()."""
+    return PickleCompat.loads(base64.b64decode(arg))
+
+
+###############################################################################
 def getCLogFunc(filename):
     def logFile(logLevel, msg):
         with open(filename, "a") as fp:
             fp.write("%s - %s\n" % (logLevel, msg))
-    return LOGFUNC(logFile)
+    return makeCLogFn(logFile)
 
 
 ###############################################################################
@@ -243,9 +257,11 @@ def runPacketCapture(cameraUri, storageDir, pcapDir, configDir, queue, extras, d
         params.append(storageDir)
         params.append(pcapDir)
         params.append(configDir)
-        params.append(cPickle.dumps(address))
-        params.append(cPickle.dumps(extras))
-        params.append(cPickle.dumps(delaySeconds))
+        # Pickles are bytes under Python 3; base64 them so they can go on the
+        # command line.
+        params.append(_pickleArg(address))
+        params.append(_pickleArg(extras))
+        params.append(_pickleArg(delaySeconds))
 
         logger.info("Parameters: %s" % str(params))
 
@@ -357,11 +373,11 @@ def doRunPacketCapture(cameraUri, storageDir, pcapDir, configDir, address, extra
 
     try:
         if address and isinstance(address, str):
-            address = cPickle.loads(address)
+            address = _unpickleArg(address)
         if extras and isinstance(extras, str):
-            extras = cPickle.loads(extras)
+            extras = _unpickleArg(extras)
         if delaySeconds and isinstance(delaySeconds, str):
-            delaySeconds = cPickle.loads(delaySeconds)
+            delaySeconds = _unpickleArg(delaySeconds)
 
         cmdQueue = FakeQueue()
         msgQueue = FakeQueue()
@@ -432,7 +448,7 @@ class PacketCaptureStream(object):
         self._msgQueue = msgQueue
 
         self._extras = extras
-        for k,v in _kCaptureExtras.iteritems():
+        for k,v in _kCaptureExtras.items():
             self._extras[k] = v
 
         self._delaySeconds = delaySeconds
@@ -603,7 +619,7 @@ def test_main():
     """OB_REDACT
        Contains various self-test code.
     """
-    print "No tests"
+    print("No tests")
 
 
 ##############################################################################
@@ -611,4 +627,4 @@ if __name__ == '__main__':
     if len(sys.argv) > 1 and sys.argv[1] == "test":
         test_main()
     else:
-        print "Try calling with 'test' as the argument."
+        print("Try calling with 'test' as the argument.")

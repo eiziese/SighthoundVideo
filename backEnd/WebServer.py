@@ -36,10 +36,12 @@
 #
 #*****************************************************************************
 
-import sys, os, socket, time, subprocess, shutil, hashlib, base64, httplib, re
-import traceback, random, pickle, webstuff, MessageIds, uuid
+import sys, os, socket, time, subprocess, shutil, hashlib, base64, http.client, re
+import traceback, random, pickle, uuid
+from . import webstuff, MessageIds
 import ctypes
-import urllib
+from vitaToolbox.ctypesUtils.CStr import makeCStrArray
+import urllib.request, urllib.parse, urllib.error
 
 from subprocess import Popen, PIPE
 
@@ -68,7 +70,7 @@ from appCommon.CommonStrings import kXNATExeName
 from appCommon.CommonStrings import kNginxMarkerArg
 from appCommon.CommonStrings import kXNATMarkerArg
 from logging import LoggerAdapter
-from DebugLogManager import DebugLogManager
+from .DebugLogManager import DebugLogManager
 
 
 """
@@ -471,19 +473,19 @@ def _createKeyPairAndCertificate(basePath, contact, name, logger):
         env2[_kOpenSSLConfEnvVar] = ensureUtf8(conf)
         if _kIsWin:
             env3 = {}
-            for k, v in env2.iteritems():
+            for k, v in env2.items():
                 try:
                     env3[str(k)] = str(v)  # must _not_ be Unicode apparently
                 except:
-                    logger.error("Failed to copy env key=" + k.encode('utf-8') + " value=" + v.encode('utf-8'))
+                    logger.error("Failed to copy env key=" + k + " value=" + v)
             sinf = subprocess.STARTUPINFO()
             sinf.dwFlags |= subprocess.STARTF_USESHOWWINDOW
             proc = subprocess.Popen(cmd,
-                stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                stdout=subprocess.PIPE, stderr=subprocess.STDOUT, universal_newlines=True,
                 startupinfo=sinf, env=env3)
         else:
             proc = subprocess.Popen(cmd,
-                stdout=subprocess.PIPE, stderr=subprocess.STDOUT, env=env2)
+                stdout=subprocess.PIPE, stderr=subprocess.STDOUT, universal_newlines=True, env=env2)
         for ln in proc.stdout:
             logger.info(">>> " + ln.rstrip())
         return proc.wait()
@@ -560,9 +562,7 @@ def runNginx(*args):
                  available to it via the common argc,argv parameters.
     """
     cdll = ctypes.CDLL(webstuff.shared_library())
-    argv = (ctypes.c_char_p * (len(args) + 1))()
-    argv[:-1] = args
-    argv[-1] = None
+    argv = makeCStrArray(args)
     argc = len(argv) - 1
     nginxExitcode = cdll.main(argc, argv)
     sys.exit(nginxExitcode)
@@ -699,7 +699,7 @@ class WebServer(object):
         s[kStatusKeyCertificateId] = self._certificateId
         s[kStatusKeyNumber] = self._lastStatus.get(
             kStatusKeyNumber, random.randint(0, 500000))
-        if 0 == cmp(self._lastStatus, s):
+        if self._lastStatus == s:
             return
         tmpfl = os.path.join(self._mainDir,
             "%s.%04x" % (kStatusFile, random.randint(0, 0xffff)))
@@ -981,8 +981,8 @@ class WebServer(object):
             # otherwise Popen is going to fail ...
             fsenc = sys.getfilesystemencoding()
             cmd = [exe,
-                '-c', ensureUnicode(self._configFile).encode(fsenc),
-                '-p', ensureUnicode(self._workDir   ).encode(fsenc)]
+                '-c', ensureUnicode(self._configFile),
+                '-p', ensureUnicode(self._workDir   )]
         else:
             cmd = [exe, '-c', _kConfigName, '-p', "."]
             os.chdir(self._workDir)
@@ -1016,7 +1016,7 @@ class WebServer(object):
                     sinf = subprocess.STARTUPINFO() # hide the console window(s)
                     sinf.dwFlags |= subprocess.STARTF_USESHOWWINDOW
                     proc = subprocess.Popen(cmd,
-                        stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                        stdout=subprocess.PIPE, stderr=subprocess.STDOUT, universal_newlines=True,
                         cwd=None, startupinfo=sinf)
                     waitForExit = signal is not None
                 else:
@@ -1026,7 +1026,7 @@ class WebServer(object):
                     env2 = os.environ.copy()
                     env2[_kOpenSSLConfEnvVar] = ""
                     proc = subprocess.Popen(cmd,
-                        stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                        stdout=subprocess.PIPE, stderr=subprocess.STDOUT, universal_newlines=True,
                         cwd=None, env=env2)
                     waitForExit = True
                     # NOTE: this block someday can go away if we decide never
@@ -1422,13 +1422,13 @@ def make_auth(user, passw, realm=None):
     # user names can contain a ':', which then has to to be escaped into a '::'
     esc = lambda x: x.replace(':', '::')
     if realm is not None:
-        ldg = lambda x: hashlib.md5(':'.join(x)).hexdigest()
+        ldg = lambda x: hashlib.md5(':'.join(x).encode('utf-8')).hexdigest()
         return "%s:%s:%s" % (esc(user), esc(realm), ldg((user, realm, passw)))
     else:
         md = hashlib.sha1()
         # TODO: non-ASCII passwords trouble, but there's no official rule either
-        md.update(passw)
-        return "%s:{SHA}%s" % (esc(user), base64.b64encode(md.digest()))
+        md.update(passw.encode('utf-8'))
+        return "%s:{SHA}%s" % (esc(user), base64.b64encode(md.digest()).decode('ascii'))
 
 
 ###############################################################################
@@ -1934,7 +1934,7 @@ class PortOpener:
         timeout = self._timeout + _kPortOpenerCheckExtraSecs
         hc = HttpClient(timeout, self._logger)
         status, doc, _ = hc.get(url)
-        if httplib.OK == status:
+        if http.client.OK == status:
             return doc
         if status:
             self._logger.error("check URL status %d" % status)

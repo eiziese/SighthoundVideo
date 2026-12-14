@@ -119,8 +119,8 @@ _kEncryptionSettingToLabelMap = {
     kEncryptionSsl: "SSL",
     kEncryptionTls: "TLS",
 }
-_kEncryptionLabelToSettingMap = dict(map(operator.itemgetter(1, 0),
-                                         _kEncryptionSettingToLabelMap.items()))
+_kEncryptionLabelToSettingMap = dict(list(map(operator.itemgetter(1, 0),
+                                         list(_kEncryptionSettingToLabelMap.items()))))
 _kEncryptionLabelList = [_kEncryptionSettingToLabelMap[setting]
                          for setting in kEncryptionList]
 
@@ -246,7 +246,7 @@ class EmailSetupDialog(wx.Dialog):
 
         # Make our top label line up with top label on next tab
         localSizer.AddSpacer(
-            max((self._toAddrField.GetSize()[1]-toAddrLabel.GetSize()[1])/2, 0))
+            max((self._toAddrField.GetSize()[1]-toAddrLabel.GetSize()[1])//2, 0))
         localSizer.Add(toAddrLabel, 0, wx.BOTTOM, 8)
         localSizer.Add(self._toAddrField, 0, wx.EXPAND | wx.BOTTOM, 4)
         localSizer.Add(toHelpLabel, 0, wx.BOTTOM, 12)
@@ -258,7 +258,7 @@ class EmailSetupDialog(wx.Dialog):
 
         # Make our top label line up with top label on next tab
         localSizer.AddSpacer(
-            max((self._subjectField.GetSize()[1]-subjectLabel.GetSize()[1])/2, 0))
+            max((self._subjectField.GetSize()[1]-subjectLabel.GetSize()[1])//2, 0))
         localSizer.Add(subjectLabel, 0, wx.BOTTOM, 8)
         localSizer.Add(self._subjectField, 0, wx.EXPAND | wx.BOTTOM, 4)
 
@@ -382,8 +382,8 @@ class EmailSetupDialog(wx.Dialog):
         @return toAddrs  The "to" addresses alerts should be sent to.
         """
         try:
-            return self._toAddrField.GetValue().encode('ascii', 'strict').strip()
-        except UnicodeEncodeError, e:
+            return self._toAddrField.GetValue().encode('ascii', 'strict').decode('ascii').strip()
+        except UnicodeEncodeError as e:
             self._notebook.ChangeSelection(0)
             self._toAddrField.SetFocus()
             self._toAddrField.SetSelection(-1, -1)
@@ -412,24 +412,24 @@ class EmailSetupDialog(wx.Dialog):
             desc = _kFromAddrDescStr
             field = self._fromAddrField
             emailConfig['fromAddr'] = \
-                field.GetValue().encode('ascii', 'strict').strip()
+                field.GetValue().encode('ascii', 'strict').decode('ascii').strip()
             desc = _kHostDescStr
             field = self._hostField
             emailConfig['host'] = \
-                field.GetValue().encode('ascii', 'strict').strip()
+                field.GetValue().encode('ascii', 'strict').decode('ascii').strip()
             desc = _kUserDescStr
             field = self._userField
             emailConfig['user'] = \
-                field.GetValue().encode('ascii', 'strict').strip()
+                field.GetValue().encode('ascii', 'strict').decode('ascii').strip()
             desc = _kPasswordDescStr
             field = self._passwordField
             emailConfig['password'] = \
-                field.GetValue().encode('ascii', 'strict').strip()
+                field.GetValue().encode('ascii', 'strict').decode('ascii').strip()
             desc = _kPasswordDescStr
             field = self._verifyPasswordField
-            verifyPassword = field.GetValue().encode('ascii', 'strict').strip()
+            verifyPassword = field.GetValue().encode('ascii', 'strict').decode('ascii').strip()
             emailConfig['imageInline'] = self._inlineImagesCheck.GetValue()
-        except UnicodeEncodeError, e:
+        except UnicodeEncodeError as e:
             assert desc is not None
             self._notebook.ChangeSelection(1)
             field.SetFocus()
@@ -608,8 +608,8 @@ class EmailSetupDialog(wx.Dialog):
                 # Get the TO address out, and make sure it's ASCII.  If not,
                 # show an error message and loop...
                 try:
-                    to = dlg.GetValue().encode('ascii', 'strict')
-                except UnicodeEncodeError, e:
+                    to = dlg.GetValue().encode('ascii', 'strict').decode('ascii')
+                except UnicodeEncodeError as e:
                     wx.MessageBox(_kBadCharErrorStr % (
                                   _kToAddrDescStr, e.object[e.start:e.start+1]),
                                   _kBadCharErrorTitleStr,
@@ -654,7 +654,7 @@ class EmailSetupDialog(wx.Dialog):
             wx.MessageBox(_kUnknownHostErrorStr % emailConfig['host'],
                           _kUnknownHostErrorTitleStr,
                           wx.OK | wx.ICON_ERROR, self)
-        except Exception, e:
+        except Exception as e:
             progressDlg.Destroy()
 
             # Default: just use string version of error...
@@ -677,7 +677,7 @@ def test_main():
        Contains various self-test code.
     """
     # Ugly test code...
-    from BackEndClient import BackEndClient
+    from .BackEndClient import BackEndClient
 
     app = wx.PySimpleApp(redirect=False)
     app.SetAppName(kAppName)
@@ -701,4 +701,4 @@ if __name__ == '__main__':
     if len(sys.argv) > 1 and sys.argv[1] == "test":
         test_main()
     else:
-        print "Try calling with 'test' as the argument."
+        print("Try calling with 'test' as the argument.")

@@ -38,6 +38,7 @@
 
 
 import wx
+import wx.adv
 
 from vitaToolbox.wx.TextCtrlUtils import setHyperlinkColors
 

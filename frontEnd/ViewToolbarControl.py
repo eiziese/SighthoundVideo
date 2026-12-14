@@ -343,7 +343,7 @@ class ViewToolbarControl(wx.Control):
         _, h = self.GetSize()
 
         # The buttons should be centered, according to the toolbar's size.
-        return _kSidePadding, (h - self._buttonsHeight+1) / 2
+        return _kSidePadding, (h - self._buttonsHeight+1) // 2
 
 
     ############################################################
@@ -498,4 +498,4 @@ if __name__ == '__main__':
     if len(sys.argv) > 1 and sys.argv[1] == "test":
         test_main()
     else:
-        print "Try calling with 'test' as the argument."
+        print("Try calling with 'test' as the argument.")

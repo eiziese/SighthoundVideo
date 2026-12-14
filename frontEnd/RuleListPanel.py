@@ -64,7 +64,7 @@ from vitaToolbox.sysUtils.TimeUtils import formatTime
 from appCommon.CommonStrings import kCommandResponse
 from appCommon.CommonStrings import kEmailResponse
 from appCommon.CommonStrings import kIftttResponse
-from appCommon.CommonStrings import kWebhookResponse
+from appCommon.CommonStrings import kWebhookResponse, kNtfyResponse
 from appCommon.CommonStrings import kPushResponse
 from appCommon.CommonStrings import kRecordResponse
 from appCommon.CommonStrings import kSearchViewDefaultRules
@@ -72,8 +72,8 @@ from appCommon.CommonStrings import kSoundResponse
 from appCommon.CommonStrings import kFtpResponse
 from appCommon.CommonStrings import kLocalExportResponse
 from backEnd.SavedQueryDataModel import SavedQueryDataModel
-from QueryEditorDialog import QueryEditorDialog
-from RuleScheduleDialog import RuleScheduleDialog
+from .QueryEditorDialog import QueryEditorDialog
+from .RuleScheduleDialog import RuleScheduleDialog
 
 
 _kCtrlPadding = 8
@@ -94,6 +94,8 @@ _kResponseBitmapMap = {
     kIftttResponse :    ("frontEnd/bmps/Response_Email_Enabled.png",
                          "frontEnd/bmps/Response_Email_Disabled.png"),
     kWebhookResponse :  ("frontEnd/bmps/Response_Email_Enabled.png",
+                         "frontEnd/bmps/Response_Email_Disabled.png"),
+    kNtfyResponse :     ("frontEnd/bmps/Response_Email_Enabled.png",
                          "frontEnd/bmps/Response_Email_Disabled.png"),
     kPushResponse :    ("frontEnd/bmps/Response_Email_Enabled.png",
                         "frontEnd/bmps/Response_Email_Disabled.png"),
@@ -206,7 +208,7 @@ class RuleListPanel(BorderImagePanel):
         overlapSizer.Add(self._recordingEnabledButton)
         overlapSizer.Add(self._recordingDisabledButton)
         hSizer.Add(overlapSizer, 0, wx.ALL | wx.ALIGN_CENTER_VERTICAL,
-                   _kCtrlPadding/2)
+                   _kCtrlPadding//2)
         hSizer.Add(self._offText, 0, wx.LEFT | wx.RIGHT | wx.ALIGN_CENTER_VERTICAL,
                    _kCtrlPadding)
         hSizer.Add(self._onText, 0, wx.LEFT | wx.RIGHT | wx.ALIGN_CENTER_VERTICAL,
@@ -238,8 +240,8 @@ class RuleListPanel(BorderImagePanel):
                                              style=wx.TRANSPARENT_WINDOW,
                                              redrawFix=isWin)
         self._ruleWin.SetBackgroundStyle(kBackgroundStyle)
-        self._ruleSizer = wx.FlexGridSizer(cols=5, vgap=_kCtrlPadding/2,
-                                           hgap=_kCtrlPadding/2)
+        self._ruleSizer = wx.FlexGridSizer(cols=5, vgap=_kCtrlPadding//2,
+                                           hgap=_kCtrlPadding//2)
         self._ruleSizer.AddGrowableCol(1, 1)
         self._ruleSizer.AddGrowableCol(2, 1)
         self._ruleWin.SetSizer(self._ruleSizer)
@@ -422,8 +424,8 @@ class RuleListPanel(BorderImagePanel):
         """Add all controls to the list in a sorted order."""
         self._ruleSizer.Clear(False)
 
-        names = self._controls.keys()
-        names.sort(cmp=lambda x,y: cmp(x.lower(), y.lower()))
+        names = list(self._controls.keys())
+        names.sort(key=lambda x: x.lower())
 
         enabled = []
         disabled = []

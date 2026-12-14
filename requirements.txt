@@ -1,0 +1,24 @@
+# Python packages for running and building Sighthound Video on Python 3.11.
+#
+# These replace the Python 2.7 runtime and packages that used to ship in
+# win/tools.tgz and mac/tools.tgz.  The native libraries (videolib, ffmpeg,
+# OpenVINO, ...) still come from win/libs.tgz and mac/libs.tgz.
+#
+# Versions are the ones the Python 3 port was tested with on Windows.
+#   python -m pip install -r requirements.txt
+
+wxPython==4.3.2
+numpy==2.4.6
+Pillow==13.0.0
+PyOpenGL==3.1.10
+PyAudio==0.2.14
+requests==2.34.2
+certifi>=2024.2.2
+
+# The original netifaces has no wheels for Python 3.11+; netifaces-plus is a
+# maintained drop-in fork that installs the same "netifaces" module.
+netifaces-plus==0.12.5
+
+# Packaging.
+py2exe==0.14.2; sys_platform == "win32"
+cx_Freeze>=7.2; sys_platform == "darwin"

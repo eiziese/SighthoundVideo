@@ -73,20 +73,20 @@ from backEnd.RealTimeRule import RealTimeRule
 from backEnd.SavedQueryDataModel import SavedQueryDataModel
 from backEnd.VideoMarkupModel import VideoMarkupModel
 
-from DeleteClipDialog import DeleteClipDialog
-import FrontEndEvents
-from FrontEndPrefs import getFrontEndPref
-from FrontEndPrefs import setFrontEndPref
-from LocateVideoDialog import LocateVideoDialog
-from LookForList import LookForList
-from QueryEditorDialog import QueryEditorDialog
-from RemoveCameraDialog import removeCamera
-from SearchResultsDataModel import SearchResultsDataModel
-from SearchResultsList import SearchResultsList
-from SearchResultsPlaybackPanel import SearchResultsPlaybackPanel
-from BaseView import BaseView
+from .DeleteClipDialog import DeleteClipDialog
+from . import FrontEndEvents
+from .FrontEndPrefs import getFrontEndPref
+from .FrontEndPrefs import setFrontEndPref
+from .LocateVideoDialog import LocateVideoDialog
+from .LookForList import LookForList
+from .QueryEditorDialog import QueryEditorDialog
+from .RemoveCameraDialog import removeCamera
+from .SearchResultsDataModel import SearchResultsDataModel
+from .SearchResultsList import SearchResultsList
+from .SearchResultsPlaybackPanel import SearchResultsPlaybackPanel
+from .BaseView import BaseView
 
-import MenuIds
+from . import MenuIds
 
 
 _ctrlPadding = 8
@@ -391,13 +391,13 @@ class SearchView(BaseView):
         )
 
         # Search throbber
-        progBmps = [wx.Bitmap("frontEnd/bmps/prog%d.png" % i) for i in xrange(8)]
+        progBmps = [wx.Bitmap("frontEnd/bmps/prog%d.png" % i) for i in range(8)]
         self._throbberBmps = [FixedStaticBitmap(leftPanel, -1, progBmps[i])
-                                 for i in xrange(8)]
+                                 for i in range(8)]
         self._curThrobberId = 0
 
         # Add to sizer
-        choiceSizer = wx.FlexGridSizer(4, 2, _ctrlPadding/2, _ctrlPadding)
+        choiceSizer = wx.FlexGridSizer(4, 2, _ctrlPadding//2, _ctrlPadding)
         choiceSizer.AddGrowableCol(1)
         choiceSizer.Add(cameraLabel, 0, wx.ALIGN_LEFT)
         choiceSizer.Add(self._cameraChoice, 1, wx.EXPAND)
@@ -1034,7 +1034,7 @@ class SearchView(BaseView):
             )
         ]
         cameraLocations = activeCameras + inactiveCameras
-        cameraLocations.sort(cmp=lambda x,y: cmp(x.lower(), y.lower()))
+        cameraLocations.sort(key=lambda x: x.lower())
 
         return cameraLocations
 
@@ -1280,10 +1280,10 @@ class SearchView(BaseView):
         try:
             self._resultsModel.doSearch(query, cameraList, searchDate,
                                         self._backEndClient.flushVideo)
-        except DatabaseError, e:
+        except DatabaseError as e:
             self._logger.error("Database exception during search.",
                                exc_info=True)
-            if e.message in kCorruptDbErrorStrings:
+            if str(e) in kCorruptDbErrorStrings:
                 self._backEndClient.sendCorruptDbMessage()
             raise
 
@@ -1808,7 +1808,7 @@ class SearchView(BaseView):
                     return
 
                 absMs = self._resultsModel.getCurrentAbsoluteMs()
-                rewindAmt = _kMaxCacheDurationMs/2
+                rewindAmt = _kMaxCacheDurationMs//2
 
                 if (absMs + rewindAmt) > stopTime:
                     startTime = (stopTime - _kMaxCacheDurationMs) + 1
@@ -1835,7 +1835,7 @@ class SearchView(BaseView):
                                     style=wx.PD_APP_MODAL)
             progDlg.Bind(wx.EVT_ACTIVATE, self.OnDeleteProgressActivate)
             try:
-                mid = (stopTime+startTime)/2
+                mid = (stopTime+startTime)//2
                 while len(self._clipManager.getFilesBetween(cameraName,
                                                             mid, mid)):
                     progDlg.Pulse()
@@ -1887,11 +1887,11 @@ class SearchView(BaseView):
         oldSelected = self._resultsModel.getSelectedIds()
         if oldSelected:
             lastSelected = int(oldSelected[-1])
-            newSelected = range(0, lastSelected) + \
-                          range(lastSelected+1, totalNumClips) + \
+            newSelected = list(range(0, lastSelected)) + \
+                          list(range(lastSelected+1, totalNumClips)) + \
                           [lastSelected]
         else:
-            newSelected = range(0, totalNumClips)
+            newSelected = list(range(0, totalNumClips))
 
         self._resultsModel.setMultipleSelected(True, newSelected)
 
@@ -1929,5 +1929,5 @@ class SearchView(BaseView):
 
 
 if __name__ == '__main__':
-    from FrontEndApp import main
+    from .FrontEndApp import main
     main()

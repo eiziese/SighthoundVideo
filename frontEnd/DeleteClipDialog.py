@@ -277,7 +277,7 @@ class _DeleteClipsProgDialog(wx.Dialog):
                 self._errString += "- objects still present between [%d,%d] -> %s\n" % (start, stop, str(activeObjects))
                 finished = True
         else:
-            checkTime = (start+stop)/2*1000
+            checkTime = (start+stop)//2*1000
             files = self._clipManager.getFilesBetween(cam, checkTime, checkTime)
             if not files:
                 finished = True

@@ -43,11 +43,11 @@ import sys
 import wx
 
 # Local imports...
-from ConstructionBlock import ConstructionBlock, kDefaultConstructionBlockSize
+from .ConstructionBlock import ConstructionBlock, kDefaultConstructionBlockSize
 from appCommon.CommonStrings import kCommandResponse
 from appCommon.CommonStrings import kEmailResponse
 from appCommon.CommonStrings import kIftttResponse
-from appCommon.CommonStrings import kWebhookResponse
+from appCommon.CommonStrings import kWebhookResponse, kNtfyResponse
 from appCommon.CommonStrings import kPushResponse
 from appCommon.CommonStrings import kRecordResponse
 from appCommon.CommonStrings import kSoundResponse
@@ -64,6 +64,7 @@ _kResponseStrMap = {
     kEmailResponse:        "Send mail",
     kIftttResponse:        "Trigger IFTTT",
     kWebhookResponse:      "Trigger Webhook",
+    kNtfyResponse:         "Send phone alert",
     kPushResponse:         "Send mobile alert",
     kRecordResponse:       "Save",
     kSoundResponse:        "Play sound",
@@ -82,6 +83,7 @@ _kBitmapMap = {
     kEmailResponse:        "frontEnd/bmps/Block_Icon_Email.png",
     kIftttResponse:        "frontEnd/bmps/Block_Icon_Email.png",
     kWebhookResponse:      "frontEnd/bmps/Block_Icon_Email.png",
+    kNtfyResponse:         "frontEnd/bmps/Block_Icon_Email.png",
     kPushResponse:         "frontEnd/bmps/Block_Icon_Email.png",
     kRecordResponse:       "frontEnd/bmps/Block_Icon_Rec.png",
     kSoundResponse:        "frontEnd/bmps/Block_Icon_Sound.png",
@@ -202,7 +204,7 @@ def test_main():
     """OB_REDACT
        Contains various self-test code.
     """
-    print "NO TESTS"
+    print("NO TESTS")
 
 
 ##############################################################################
@@ -210,4 +212,4 @@ if __name__ == '__main__':
     if len(sys.argv) > 1 and sys.argv[1] == "test":
         test_main()
     else:
-        print "Try calling with 'test' as the argument."
+        print("Try calling with 'test' as the argument.")

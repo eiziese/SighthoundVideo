@@ -94,13 +94,17 @@ class Point(object):
         self.x -= otherPoint.x
         self.y -= otherPoint.y
 
+    # Python 3 makes a class that defines __eq__ unhashable unless it also
+    # defines __hash__.  Python 2 kept the default identity hash; keep that.
+    __hash__ = object.__hash__
+
     def __eq__(self, otherPoint):
         return self.x == otherPoint.x and self.y == otherPoint.y
 
     def __neg__(self):
         return Point(-self.x, -self.y)
 
-    def __div__(self,scalar):
+    def __truediv__(self,scalar):
         """
         Divide each coordinate by a scalar value.
         """

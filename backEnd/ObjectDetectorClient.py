@@ -42,14 +42,14 @@ from PIL import ImageDraw, ImageFont
 
 from io import BytesIO
 import base64
-import httplib
+import http.client
 import sys
 import json
 import os
 import ssl
 import threading
 import traceback
-from Queue import Queue
+from queue import Queue
 
 from vitaToolbox.math.Rect import Rect as VitaRect
 from vitaToolbox.image.ImageConversion import convertProcFrameToPIL
@@ -144,7 +144,8 @@ class ObjectDetectorClient(threading.Thread):
 
     #---------------------------------------------------------------------------
     def _getTextOrigin(self, image, draw, box, text, lineNo, lineCount):
-        txtW, txtH = draw.textsize(text)
+        # ImageDraw.textsize() was removed in Pillow 10.
+        _, _, txtW, txtH = draw.textbbox((0, 0), text)
         txtH += 1 #include spacing
         if box.br().y-box.tl().y > lineCount*txtH:
             y = box.tl().y + (lineNo-1)*txtH + 1
@@ -239,8 +240,8 @@ class ObjectDetectorClient(threading.Thread):
 
         # add required growth on both sides, as much as the dimensions allow
         toGrow = minSize - curSize
-        growTop = min( toGrow/2, dimSize - p2 - 1 )
-        growBottom = min( toGrow/2, p1 )
+        growTop = min( toGrow//2, dimSize - p2 - 1 )
+        growBottom = min( toGrow//2, p1 )
 
         newP1 = p1 - growBottom
         newP2 = p2 + growTop
@@ -433,7 +434,7 @@ class ObjectDetectorClientCloud(ObjectDetectorClient):
         """ Establish HTTP/S connection
         """
         self._httpHeaders = {"Content-type": "application/json", "X-Access-Token": ObjectDetectorClient._kCloudToken}
-        self._httpConn = httplib.HTTPSConnection("dev.sighthoundapi.com",
+        self._httpConn = http.client.HTTPSConnection("dev.sighthoundapi.com",
             context=ssl.SSLContext(ssl.PROTOCOL_TLSv1),
             timeout=self._httpTimeout)
 
@@ -512,7 +513,7 @@ class ObjectDetectorClientLocal(ObjectDetectorClient):
     def _doRefreshHTTPConnection(self):
         """ Establish HTTP/S connection
         """
-        self._httpConn = httplib.HTTPConnection("127.0.0.1", self._nextAnalyticsPort,
+        self._httpConn = http.client.HTTPConnection("127.0.0.1", self._nextAnalyticsPort,
                                                 timeout=self._httpTimeout)
         self._analyticsPort = self._nextAnalyticsPort
 

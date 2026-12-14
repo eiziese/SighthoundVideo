@@ -25,8 +25,7 @@ This codebase is legacy software.
 
 Key constraints:
 
-* The application and build system are based on Python 2.7.
-* Modern Python 3 environments are not supported without porting.
+* The application and build system run on Python 3.11 (ported from the original Python 2.7). See "Python 3 notes" below.
 * The desktop UI uses wxPython.
 * The packaged build process uses legacy tooling such as `make`, CMake, `cx_Freeze`, and `py2exe`.
 * Several required assets and dependency bundles are stored with Git LFS.
@@ -62,7 +61,7 @@ The Sighthound Video source package is organized around three major components:
 
 * `source.zip` / repository source - Sighthound Video source code.
 * `libs.zip` / `libs.tgz` - packaged binary dependencies.
-* `tools.zip` / `tools.tgz` - Python 2.7.18 runtime and supporting Python packages.
+* `tools.zip` / `tools.tgz` - the original Python 2.7.18 runtime and packages. No longer used by the build; Python packages now come from `requirements.txt`.
 
 The binary dependency archives are required for practical builds. In this repository they may be represented as Git LFS objects.
 
@@ -75,7 +74,7 @@ Source-build requirements:
 * Xcode 13.4 with command line tools.
 * CMake.
 * Git LFS.
-* Python 2.7 runtime from the packaged tools bundle.
+* Python 3.11 from python.org.
 
 Apple Silicon source builds are not guaranteed. The public support knowledgebase notes that the packaged legacy app can run on M1 Macs using Rosetta, but that does not necessarily mean the source build is natively supported on Apple Silicon.
 
@@ -93,7 +92,7 @@ Source-build requirements:
   * The `make` build from https://sourceforge.net/projects/ezwinports/ did not work in the original build notes.
 * Ninja: https://ninja-build.org/
 * Inno Setup: https://jrsoftware.org/isinfo.php
-* Python 2.7 runtime from the packaged tools bundle.
+* Python 3.11 from python.org (py2exe doesn't support the Microsoft Store build of Python). `buildSV.sh` uses the `py -3.11` launcher, or whatever `SV_PYTHON` names, to create a virtual environment and installs `requirements.txt` into it.
 
 Build preparation:
 
@@ -112,6 +111,14 @@ Create an installer:
 ```bash
 bash ./buildSV.sh
 ```
+
+## Python 3 notes
+
+* Target interpreter: Python 3.11. Packages and tested versions are in `requirements.txt`.
+* `pyWrappers/` holds the Python 3 versions of the `videoLib2`, `SIOWrapper` and `svsentry` wrappers for the native libraries. The copies under `lib/python2.7/site-packages` inside `libs.tgz` are the old Python 2 versions and are not used.
+* Strings passed to or from the native libraries through ctypes go through `vitaToolbox/ctypesUtils/CStr.py` (UTF-8 `char*`).
+* Settings, rules, queries and database blobs pickled by the Python 2 app are read through `vitaToolbox/sysUtils/PickleCompat.py`, so existing installs keep their data. Files written by the Python 3 app can't be read by the old Python 2 app.
+* To run from source, `source setupEnvironment` (it puts the repo, `xnat`, `launch` and `pyWrappers` on `PYTHONPATH`) with the `libs.tgz` `bin` folder on `PATH`, then `./run python FrontEndLaunchpad.py`.
 
 ## Project structure
 

@@ -55,7 +55,9 @@ def formatTime(formatStr, timeStruct=None):
         retval = timeStruct.strftime(formatStr)
     else:
         retval = time.strftime(formatStr, timeStruct)
-    if currentLocale is not None and currentLocale[1] is not None:
+    # Python 3's strftime already returns str (Python 2 returned bytes in the
+    # locale's encoding, which used to be decoded here).
+    if isinstance(retval, bytes) and currentLocale and currentLocale[1]:
         retval = retval.decode(currentLocale[1])
     return retval
 

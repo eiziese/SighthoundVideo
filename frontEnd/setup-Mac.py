@@ -134,7 +134,8 @@ PLIST = {
     'NSHighResolutionCapable': True,
     'NSCameraUsageDescription' : 'Sighthound Video needs access to local camera (optional)'
 }
-plistlib.writePlist(PLIST, PLIST_FILENAME)
+with open(PLIST_FILENAME, 'wb') as _plistFile:
+    plistlib.dump(PLIST, _plistFile)
 
 # Dependencies are automatically detected, but it might need fine tuning.
 BUILD_EXE_OPTIONS = {
@@ -172,8 +173,8 @@ BUILD_EXE_OPTIONS = {
         # safe.
         'Tkinter',
         'tkinter',
-        # https://www.reddit.com/r/learnpython/comments/4rjkgj/no_file_named_sys_for_module_collectionssys/
-        'collections.abc',
+        # NOTE: 'collections.abc' used to be excluded here to work around a
+        # Python 2 / cx_Freeze 4 bug.  Python 3 needs it, so it's gone.
     ],
 
     # If there are modules that need to be removed, but other modules in the
@@ -240,7 +241,12 @@ import cx_Freeze
 # dependency), which gives a "file not found or does not exist" error. To fix
 # this, whenever we see a dependency with no path to it, we assume it's in the
 # same directory as the file that had "otool -L" used on it.
-_GetDependentFilesOriginal = cx_Freeze.Freezer._GetDependentFiles #cx_Freeze.Freezer._GetDependentFiles
+#
+# NOTE: This patches a private cx_Freeze 4.x method.  Newer cx_Freeze (6.x+)
+# resolves @rpath/bare dylib names itself and no longer has this method, so
+# we only patch when it's there.
+_GetDependentFilesOriginal = getattr(getattr(cx_Freeze, 'Freezer', None),
+                                     '_GetDependentFiles', None)
 
 def _GetDependentFiles(self, sourcePath):
 
@@ -284,7 +290,7 @@ def _GetDependentFiles(self, sourcePath):
 
         # Still no luck; as a last resort, let's see if we've seen the file
         # before in our search for dylibs above...
-        if filenameToFilepath.has_key(depFilename):
+        if depFilename in filenameToFilepath:
             dependencies.append(os.path.abspath(filenameToFilepath[depFilename]))
             continue
 
@@ -295,15 +301,16 @@ def _GetDependentFiles(self, sourcePath):
 
     # Report our missing dependencies...
     if filesNotFound:
-        print(
+        print((
             "=== DEPENDENCIES NOT FOUND === \n" +
             pformat(filesNotFound)
-        )
+        ))
 
     return dependencies
 
 # Do our monkey patch...
-cx_Freeze.Freezer._GetDependentFiles = _GetDependentFiles
+if _GetDependentFilesOriginal is not None:
+    cx_Freeze.Freezer._GetDependentFiles = _GetDependentFiles
 
 # Import cx_Freeze.setup and cx_Freeze.Executable *_AFTER_* the monkey patch
 # just in case they instantiate the Freezer related classes that use our patch.
@@ -324,11 +331,11 @@ def main():
         Executable(
             APP,
             base=base,
-            targetName=kAppName,
+            target_name=kAppName,
         ),
     ]
 
-    print("Options=%s" % str(OPTIONS))
+    print(("Options=%s" % str(OPTIONS)))
 
     setup(
         name = kAppName.replace(' ', '_'),
@@ -343,7 +350,7 @@ def main():
     # directory ourselves.
     sourcePath = os.path.abspath(os.path.join('.', 'build', BUNDLE_NAME + '.app'))
     destinationPath = os.path.abspath(os.path.join(TARGET_DIR, kAppName + '.app'))
-    print('Moving App %s --> %s' % (sourcePath, destinationPath))
+    print(('Moving App %s --> %s' % (sourcePath, destinationPath)))
     shutil.move(sourcePath, destinationPath)
 
     # This is a list of file we need to manually move as
@@ -354,8 +361,8 @@ if __name__ == '__main__':
         main()
     except:
         import traceback
-        print(
+        print((
             "Exception while executing cxFreeze script!! " +
             traceback.format_exc()
-        )
+        ))
         sys.exit(-1)

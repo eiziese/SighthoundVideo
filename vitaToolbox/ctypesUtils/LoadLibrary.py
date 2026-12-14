@@ -59,6 +59,45 @@ libFolder = {
 }
 
 ################################################################################
+def _findOnPath(fileName):
+    """Return the full path of fileName in the first PATH folder holding it.
+
+    @param  fileName  A bare file name.
+    @return path      Its full path, or fileName unchanged if not found.
+    """
+    for folder in os.environ.get('PATH', '').split(os.pathsep):
+        if folder:
+            candidate = os.path.join(folder, fileName)
+            if os.path.isfile(candidate):
+                _addDllDirectory(folder)
+                return os.path.abspath(candidate)
+    return fileName
+
+
+_addedDllDirs = set()
+_dllDirHandles = []
+
+def _addDllDirectory(folder):
+    """Let the native libraries in folder find each other.
+
+    Python 3.8+ restricts the DLL search path for the whole process (PATH is
+    no longer searched), which also affects DLLs that our native libraries
+    load themselves, such as videolib's ffmpeg DLLs or the pipeline nodes.
+    The frozen app keeps everything next to the exe, which is still searched;
+    running from source we have to add the folder explicitly.
+
+    @param  folder  A folder with native libraries.
+    """
+    folder = os.path.abspath(folder)
+    if folder in _addedDllDirs or not hasattr(os, 'add_dll_directory'):
+        return
+    _addedDllDirs.add(folder)
+    try:
+        _dllDirHandles.append(os.add_dll_directory(folder))
+    except OSError:
+        pass
+
+
 def _LoadLibrary(pathParam, libName):
     # If we are bundled, treat the path that was passed as relative to executable
     if hasattr(sys, 'frozen'):
@@ -79,6 +118,12 @@ def _LoadLibrary(pathParam, libName):
       libPath = os.path.join(path, libNameWithExt)
     else:
       libPath = libName + libExtension[sys.platform]
+      if sys.platform == 'win32':
+          # Python 3.8+ no longer searches PATH when ctypes loads a DLL by
+          # bare name (and only searches the loaded DLL's own folder for its
+          # dependencies when given a full path).  Running from source we rely
+          # on PATH (see setupEnvironment), so look the DLL up there ourselves.
+          libPath = _findOnPath(libPath)
 
 
     # Load and return the library.
